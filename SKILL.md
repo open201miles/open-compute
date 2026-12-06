@@ -365,22 +365,22 @@ oc watch-dir /tmp/downloads --once
 
 ```bash
 # Kern (zero deps)
-pip install "git+https://github.com/ellmos-ai/open-compute.git"
+pip install "git+https://github.com/open201miles/open-compute.git"
 
 # Mit lokalem Executor (Screenshot + Maus/Tastatur)
-pip install "open-compute[local] @ git+https://github.com/ellmos-ai/open-compute.git"
+pip install "open-compute[local] @ git+https://github.com/open201miles/open-compute.git"
 
 # Mit Pillow (Before|After Composite-Stitching + Annotierter After-Shot)
-pip install "open-compute[compose] @ git+https://github.com/ellmos-ai/open-compute.git"
+pip install "open-compute[compose] @ git+https://github.com/open201miles/open-compute.git"
 
 # Mit watchdog (native FS-Events für Directory-Watch-Feed)
-pip install "open-compute[watch] @ git+https://github.com/ellmos-ai/open-compute.git"
+pip install "open-compute[watch] @ git+https://github.com/open201miles/open-compute.git"
 
 # Mit Claude-Backend
-pip install "open-compute[local,claude] @ git+https://github.com/ellmos-ai/open-compute.git"
+pip install "open-compute[local,claude] @ git+https://github.com/open201miles/open-compute.git"
 
 # Alles
-pip install "open-compute[all] @ git+https://github.com/ellmos-ai/open-compute.git"
+pip install "open-compute[all] @ git+https://github.com/open201miles/open-compute.git"
 
 # Aus einem Klon heraus
 pip install -e ".[local]"
@@ -404,4 +404,4 @@ pip install -e ".[local]"
 > begrenzte Mikro-Übernahme (genau ein `type`-Aufruf auf ein bereits vom
 > Menschen fokussiertes Feld, sofortige Rückgabe).
 
-> **Externer Skill `clirec`** (`https://github.com/ellmos-ai/clirec`): Aufnahmekanal — Maus/Tastatur-Demos als `.clirec` aufnehmen und adaptiv abspielen. In open-compute bleibt `oc rec` als lazy geladener Kompatibilitäts-Shim.
+> **Externer Skill `clirec`** (`https://github.com/open201miles/clirec`): Aufnahmekanal — Maus/Tastatur-Demos als `.clirec` aufnehmen und adaptiv abspielen. In open-compute bleibt `oc rec` als lazy geladener Kompatibilitäts-Shim.

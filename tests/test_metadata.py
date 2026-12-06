@@ -169,11 +169,11 @@ class MetadataAndDiscoverabilityContractTests(unittest.TestCase):
 
         partner_repos = [
             "ellmos-ai/bach",
-            "ellmos-ai/usmc",
-            "ellmos-ai/connectors",
-            "ellmos-ai/clutch",
+            "open201miles/usmc",
+            "open201miles/connectors",
+            "open201miles/clutch",
             "ellmos-ai/companion-for-agy",
-            "ellmos-ai/system-auditor",
+            "open201miles/system-auditor",
             "dev-bricks/lock-master",
             "dev-bricks/ticket-master",
             "dev-bricks/automation-master",
@@ -220,7 +220,7 @@ class MetadataAndDiscoverabilityContractTests(unittest.TestCase):
         self.assertIn("## Deutsch", sec_text)
         self.assertIn("48 hours", sec_text)
         self.assertIn("48 Stunden", sec_text)
-        self.assertIn("https://github.com/ellmos-ai/open-compute/security/advisories", sec_text)
+        self.assertIn("https://github.com/open201miles/open-compute/security/advisories", sec_text)
         self.assertIn("security@ellmos.ai", sec_text)
         self.assertIn("security@open-bricks.org", sec_text)
 
@@ -373,7 +373,7 @@ class MetadataAndDiscoverabilityContractTests(unittest.TestCase):
 
     def test_pyproject_pep621_llm_ready_and_addopts(self):
         pyproject_text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-        self.assertIn('"LLM Ready" = "https://github.com/ellmos-ai/open-compute/blob/master/llms.txt"', pyproject_text)
+        self.assertIn('"LLM Ready" = "https://github.com/open201miles/open-compute/blob/master/llms.txt"', pyproject_text)
         self.assertIn('addopts = "-ra -v"', pyproject_text)
 
     def test_lifecycle_workflows_present_and_configured(self):
@@ -560,7 +560,7 @@ class MetadataAndDiscoverabilityContractTests(unittest.TestCase):
         self.assertIn("open-bricks", notice_text)
 
         pyproject_text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-        self.assertIn('Notice = "https://github.com/ellmos-ai/open-compute/blob/master/NOTICE"', pyproject_text)
+        self.assertIn('Notice = "https://github.com/open201miles/open-compute/blob/master/NOTICE"', pyproject_text)
         # Verify 20 keywords in pyproject.toml
         keywords_match = re.search(r"keywords\s*=\s*\[(.*?)\]", pyproject_text, re.DOTALL)
         self.assertIsNotNone(keywords_match, "keywords list must exist in pyproject.toml")
@@ -600,7 +600,7 @@ class MetadataAndDiscoverabilityContractTests(unittest.TestCase):
         self.assertTrue(sbom_path.exists(), "THIRD_PARTY_LICENSES.txt companion must exist")
         text = sbom_path.read_text(encoding="utf-8")
         self.assertGreater(len(text), 2000, "THIRD_PARTY_LICENSES.txt must be comprehensive")
-        self.assertIn("Project: ellmos-ai/open-compute", text)
+        self.assertIn("Project: open201miles/open-compute", text)
         self.assertIn("Audited: 2026-10-03", text)
         self.assertIn("CONTRIBUTING.md", text)
         self.assertIn("RunAsInvoker", text)
@@ -645,12 +645,12 @@ class MetadataAndDiscoverabilityContractTests(unittest.TestCase):
     def test_pyproject_level1_sbom_and_plain_text_urls_contract(self):
         pyproject_text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
         self.assertIn(
-            '"Level 1 SBOM" = "https://github.com/ellmos-ai/open-compute/blob/master/THIRD_PARTY_LICENSES.md"',
+            '"Level 1 SBOM" = "https://github.com/open201miles/open-compute/blob/master/THIRD_PARTY_LICENSES.md"',
             pyproject_text,
             "pyproject.toml project.urls must register Level 1 SBOM",
         )
         self.assertIn(
-            '"Plain-Text Licenses" = "https://github.com/ellmos-ai/open-compute/blob/master/THIRD_PARTY_LICENSES.txt"',
+            '"Plain-Text Licenses" = "https://github.com/open201miles/open-compute/blob/master/THIRD_PARTY_LICENSES.txt"',
             pyproject_text,
             "pyproject.toml project.urls must register Plain-Text Licenses",
         )
@@ -674,7 +674,7 @@ class MetadataAndDiscoverabilityContractTests(unittest.TestCase):
     def test_pyproject_urls_third_party_licenses_text(self):
         pyproject_text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
         self.assertIn(
-            '"Third-Party Licenses (Text)" = "https://github.com/ellmos-ai/open-compute/blob/master/THIRD_PARTY_LICENSES.txt"',
+            '"Third-Party Licenses (Text)" = "https://github.com/open201miles/open-compute/blob/master/THIRD_PARTY_LICENSES.txt"',
             pyproject_text,
             "pyproject.toml project.urls must register Third-Party Licenses (Text)",
         )
@@ -735,7 +735,7 @@ class MetadataAndDiscoverabilityContractTests(unittest.TestCase):
     def test_pyproject_contributing_url_and_norecursedirs(self):
         pyproject_text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
         self.assertIn(
-            'Contributing = "https://github.com/ellmos-ai/open-compute/blob/master/CONTRIBUTING.md"',
+            'Contributing = "https://github.com/open201miles/open-compute/blob/master/CONTRIBUTING.md"',
             pyproject_text,
             "pyproject.toml project.urls must register Contributing",
         )

@@ -1,15 +1,15 @@
-# MARKETING-LOG.txt — ellmos-ai/open-compute
+# MARKETING-LOG.txt — open201miles/open-compute
 
 ## 2026-10-03 — Turnusgemäße Repository-Hygiene, Bilinguale CONTRIBUTING Guidelines, CI Hardening & Level 1 SBOM Re-Audit (Pfad A v0.9.1)
 
-- **Wahlkriterium**: `ellmos-ai/open-compute` (`C:\_Local_DEV\repos\open-compute`, Remote `https://github.com/ellmos-ai/open-compute.git`, Branch `master`) gewählt laut `_tools/repo_radar.py candidates --path a` (Ruhezustand 47.2h > 24h Cooldown, letzte Pfad A Prüfung am 2026-09-20 vor 13 Tagen, letzte Pfad B Prüfung am 2026-10-01 vor 2 Tagen). 100% sauberer Git-Zustand auf Branch `master`, 0 aktive Locks im kanonischen Lock-System (`lock_status.py`: UNLOCKED), Cooldown-Check bestanden.
+- **Wahlkriterium**: `open201miles/open-compute` (`C:\_Local_DEV\repos\open-compute`, Remote `https://github.com/open201miles/open-compute.git`, Branch `master`) gewählt laut `_tools/repo_radar.py candidates --path a` (Ruhezustand 47.2h > 24h Cooldown, letzte Pfad A Prüfung am 2026-09-20 vor 13 Tagen, letzte Pfad B Prüfung am 2026-10-01 vor 2 Tagen). 100% sauberer Git-Zustand auf Branch `master`, 0 aktive Locks im kanonischen Lock-System (`lock_status.py`: UNLOCKED), Cooldown-Check bestanden.
 - **Status & Reifegrad**: Production/Stable v0.9.1; 832+ automatisierte Unit- und Vertragstests grün (100% pass, 2 skipped), Zero-Dependency Standardbibliothek-Kern, vollständige Model-Agnostizismus-Abstraktion (Claude, OpenAI CUA, Mock).
 - **Durchgeführte Hygiene- & Härtungsmaßnahmen**:
   1. **Bilinguale Contributing Guidelines (`CONTRIBUTING.md`)**:
      - Vollständige zweisprachige Richtlinie (English & Deutsch) mit bilateralen Sprungankern (`#english`, `#deutsch`).
      - Spezifikation aller 10 Governance- und Laufzeitinvarianten (`INV-MOD-01` bis `INV-SLA-10`), Plan D Local Development Workflow (`C:\_Local_DEV\repos\open-compute`), unprivilegiertem `RunAsInvoker`-Benutzermodus (`INV-USR-06`), gesetzlichem Haftungsausschluss (§ 521 BGB Gefälligkeitsrecht) und verbindlicher 48h Security Response SLA (`security@ellmos.ai`, `security@open-bricks.org`, `support@lukasgeiger.com`).
   2. **PEP 621 Standard-Metadaten & Pytest-Härtung (`pyproject.toml`)**:
-     - Registrierung von `Contributing = "https://github.com/ellmos-ai/open-compute/blob/master/CONTRIBUTING.md"` unter `[project.urls]`.
+     - Registrierung von `Contributing = "https://github.com/open201miles/open-compute/blob/master/CONTRIBUTING.md"` unter `[project.urls]`.
      - Härtung von `norecursedirs` in `[tool.pytest.ini_options]` um `.turbo`, `.nyc_output` und `.tox`.
   3. **Multi-Host Cloud-Sync-, Lock- & Taskplan-Defense (`.gitignore`)**:
      - Ergänzung der Schutzmuster um `Desktop.ini`, `ehthumbs.db`, `*-IDEAPAD-GEI*`, `*-IDEAPAD-GEI.*`, `TASKPLAN_*.md`, `*-TASKPLAN*` sowie Multi-Agent-Lockmuster (`LOCK.dev.*`, `LOCK.antigravity.*`, `LOCK.bugsearch.*`).
@@ -28,7 +28,7 @@
 
 ## 2026-10-01 — Discoverability, Four-View Architectural Topology, Level 1 SBOM Text Companion Re-Audit & Contract Test Expansion (Pfad B v0.9.1)
 
-- **Wahlkriterium**: `ellmos-ai/open-compute` (`C:\_Local_DEV\repos\open-compute`, Remote `https://github.com/ellmos-ai/open-compute.git`, Branch `master`) gewählt laut `_tools/repo_radar.py candidates --path b` (Ruhezustand 56h > 24h Cooldown, letzte Pfad B Prüfung am 2026-09-23 vor 8 Tagen, letzte Pfad A Prüfung am 2026-09-28 vor 3 Tagen). 100% sauberer Git-Zustand auf Branch `master`, 0 aktive Locks im kanonischen Lock-System (`lock_status.py`: UNLOCKED), Cooldown-Check bestanden.
+- **Wahlkriterium**: `open201miles/open-compute` (`C:\_Local_DEV\repos\open-compute`, Remote `https://github.com/open201miles/open-compute.git`, Branch `master`) gewählt laut `_tools/repo_radar.py candidates --path b` (Ruhezustand 56h > 24h Cooldown, letzte Pfad B Prüfung am 2026-09-23 vor 8 Tagen, letzte Pfad A Prüfung am 2026-09-28 vor 3 Tagen). 100% sauberer Git-Zustand auf Branch `master`, 0 aktive Locks im kanonischen Lock-System (`lock_status.py`: UNLOCKED), Cooldown-Check bestanden.
 - **Status & Reifegrad**: Production/Stable v0.9.1; 832 automatisierte Unit- und Vertragstests grün (100% pass, 2 skipped), Zero-Dependency Standardbibliothek-Kern, vollständige Model-Agnostizismus-Abstraktion (Claude, OpenAI CUA, Mock).
 - **Durchgeführte Maßnahmen (Pfad B: Marketing, Design & Discoverability)**:
   1. **Four-View Architectural Topology Projection (ASCII-Topologie in `README.md` & `README_de.md`)**:
@@ -54,7 +54,7 @@
 
 ## 2026-09-28 — Turnusgemäße Repository-Hygiene, CI Lifecycle & Level 1 SBOM Text Companion (Pfad A v0.9.1)
 
-- **Wahlkriterium**: `ellmos-ai/open-compute` (`C:\_Local_DEV\repos\open-compute`, Remote `https://github.com/ellmos-ai/open-compute.git`, Branch `master`) gewählt laut `_tools/repo_radar.py candidates --path a` (Ruhezustand 114h > 24h Cooldown, letzte Pfad A Prüfung am 2026-09-20 vor 8 Tagen, letzte Pfad B Prüfung am 2026-09-23 vor 5 Tagen). 100% sauberer Git-Zustand auf Branch `master`, 0 aktive Locks im kanonischen Lock-System (`lock_status.py`: UNLOCKED), Cooldown-Check bestanden.
+- **Wahlkriterium**: `open201miles/open-compute` (`C:\_Local_DEV\repos\open-compute`, Remote `https://github.com/open201miles/open-compute.git`, Branch `master`) gewählt laut `_tools/repo_radar.py candidates --path a` (Ruhezustand 114h > 24h Cooldown, letzte Pfad A Prüfung am 2026-09-20 vor 8 Tagen, letzte Pfad B Prüfung am 2026-09-23 vor 5 Tagen). 100% sauberer Git-Zustand auf Branch `master`, 0 aktive Locks im kanonischen Lock-System (`lock_status.py`: UNLOCKED), Cooldown-Check bestanden.
 - **Status & Reifegrad**: Production/Stable v0.9.1; 829 automatisierte Unit- und Vertragstests grün (100% pass, 2 skipped), Zero-Dependency Standardbibliothek-Kern, vollständige Model-Agnostizismus-Abstraktion (Claude, OpenAI CUA, Mock).
 - **Durchgeführte Hygiene- & Härtungsmaßnahmen**:
   1. **CI-Lifecycle Workflows & Label-Synchronisation (`.github/workflows/auto-assign.yml`, `.github/workflows/label-sync.yml`, `.github/labels.yml`, `.github/workflows/stale.yml`)**:
@@ -81,7 +81,7 @@
 
 ## 2026-09-23 — Discoverability, 18-Point Dual Anchors, Invariants SBOM & Parity Contract (Pfad B v0.9.1)
 
-- **Wahlkriterium**: `ellmos-ai/open-compute` (`C:\_Local_DEV\repos\open-compute`, Remote `https://github.com/ellmos-ai/open-compute.git`, Branch `master`) gewählt laut `_tools/repo_radar.py candidates --path b` (Ruhezustand 74.4h > 24h Cooldown, letzte Pfad B Prüfung am 2026-09-14 vor 9 Tagen, letzte Pfad A Prüfung am 2026-09-20 vor 3 Tagen). 100% sauberer Git-Zustand auf Branch `master`, 0 aktive Locks im kanonischen Lock-System (`lock_status.py`: UNLOCKED), Cooldown-Check bestanden.
+- **Wahlkriterium**: `open201miles/open-compute` (`C:\_Local_DEV\repos\open-compute`, Remote `https://github.com/open201miles/open-compute.git`, Branch `master`) gewählt laut `_tools/repo_radar.py candidates --path b` (Ruhezustand 74.4h > 24h Cooldown, letzte Pfad B Prüfung am 2026-09-14 vor 9 Tagen, letzte Pfad A Prüfung am 2026-09-20 vor 3 Tagen). 100% sauberer Git-Zustand auf Branch `master`, 0 aktive Locks im kanonischen Lock-System (`lock_status.py`: UNLOCKED), Cooldown-Check bestanden.
 - **Status & Reifegrad**: Production/Stable v0.9.1; 823 automatisierte Unit- und Vertragstests grün (100% pass, 2 skipped), Zero-Dependency Standardbibliothek-Kern, vollständige Model-Agnostizismus-Abstraktion (Claude, OpenAI CUA, Mock).
 - **Durchgeführte Maßnahmen (Pfad B: Marketing, Design & Discoverability)**:
   1. **GitHub Topics & Metadata Enrichment**: 20/20 kuratierte GitHub Topics gesetzt (`ellmos-ai, open-bricks, zero-egress` hinzugefügt via `gh repo edit`), Homepage auf kanonischen README-Anchor verlinkt.
@@ -104,7 +104,7 @@
 
 ## 2026-09-20 — Turnusgemäße Repository-Hygiene, CI Lifecycle & Multi-Host Härtung (Pfad A)
 
-- **Wahlkriterium**: `ellmos-ai/open-compute` (`C:\_Local_DEV\repos\open-compute`, Remote `https://github.com/ellmos-ai/open-compute.git`, Branch `master`) gewählt laut `_tools/repo_radar.py candidates --path a` (Ruhezustand >152h > 24h Cooldown, letzte Pfad A Prüfung am 2026-09-12 vor 8 Tagen, letzte Pfad B Prüfung am 2026-09-14 vor 6 Tagen). 100% sauberer Git-Zustand auf Branch `master`, 0 aktive Locks im kanonischen Lock-System (`lock_status.py`: UNLOCKED), Cooldown-Check bestanden.
+- **Wahlkriterium**: `open201miles/open-compute` (`C:\_Local_DEV\repos\open-compute`, Remote `https://github.com/open201miles/open-compute.git`, Branch `master`) gewählt laut `_tools/repo_radar.py candidates --path a` (Ruhezustand >152h > 24h Cooldown, letzte Pfad A Prüfung am 2026-09-12 vor 8 Tagen, letzte Pfad B Prüfung am 2026-09-14 vor 6 Tagen). 100% sauberer Git-Zustand auf Branch `master`, 0 aktive Locks im kanonischen Lock-System (`lock_status.py`: UNLOCKED), Cooldown-Check bestanden.
 - **Status & Reifegrad**: Production/Stable v0.9.1; 801 automatisierte Unit- und Vertragstests grün (100% pass, 2 skipped), Zero-Dependency Standardbibliothek-Kern, vollständige Model-Agnostizismus-Abstraktion (Claude, OpenAI CUA, Mock).
 - **Durchgeführte Hygiene- & Härtungsmaßnahmen**:
   1. **CI-Lifecycle & Community Workflows (`.github/workflows/stale.yml`, `.github/workflows/welcome.yml`)**: Bereitstellung von `stale.yml` (actions/stale@v9, täglicher Cron 30 1 * * *, timeout-minutes: 10, permissions: issues: write, pull-requests: write) und `welcome.yml` (actions/first-interaction@v3, timeout-minutes: 5, concurrency cancel-in-progress: true, permissions: issues: write, pull-requests: write).
@@ -116,7 +116,7 @@
 
 ## 2026-09-14 — Discoverability, Visual Architecture, Target Personas & Comparative Matrix (Pfad B v0.9.1)
 
-- **Wahlkriterium**: `ellmos-ai/open-compute` (`C:\_Local_DEV\repos\open-compute`, Remote `https://github.com/ellmos-ai/open-compute.git`, Branch `master`) gewählt laut `_tools/repo_radar.py candidates --path b` (Ruhezustand 50h > 24h Cooldown, letzte Pfad B Prüfung am 2026-09-10 vor 4 Tagen). 100% sauberer Git-Zustand auf Branch `master`, 0 aktive Locks im kanonischen Lock-System (`lock_status.py`: UNLOCKED), Cooldown-Check bestanden.
+- **Wahlkriterium**: `open201miles/open-compute` (`C:\_Local_DEV\repos\open-compute`, Remote `https://github.com/open201miles/open-compute.git`, Branch `master`) gewählt laut `_tools/repo_radar.py candidates --path b` (Ruhezustand 50h > 24h Cooldown, letzte Pfad B Prüfung am 2026-09-10 vor 4 Tagen). 100% sauberer Git-Zustand auf Branch `master`, 0 aktive Locks im kanonischen Lock-System (`lock_status.py`: UNLOCKED), Cooldown-Check bestanden.
 - **Status & Reifegrad**: Production/Stable v0.9.1; 801 automatisierte Unit- und Vertragstests grün (100% pass, 2 skipped), Zero-Dependency Standardbibliothek-Kern, vollständige Model-Agnostizismus-Abstraktion (Claude, OpenAI CUA, Mock).
 - **Durchgeführte Maßnahmen (Pfad B: Marketing, Design & Discoverability)**:
   1. **Bilinguale Zielgruppen & Auffindbarkeit (`README.md` & `README_de.md`)**:
@@ -137,7 +137,7 @@
 
 ## 2026-09-12 — Turnusgemäße Repository-Hygiene & CI-Matrix-Härtung (Pfad A)
 
-- **Wahlkriterium**: `ellmos-ai/open-compute` (`C:\_Local_DEV\repos\open-compute`, Remote `https://github.com/ellmos-ai/open-compute.git`, Branch `master`) gewählt laut `_tools/repo_radar.py candidates --path a` (Ruhezustand >35.4h > 24h Cooldown, letzte Pfad A Prüfung am 2026-09-09 vor 3 Tagen). 100% sauberer Git-Zustand auf Branch `master`, 0 aktive Locks im kanonischen Lock-System (`lock_status.py`: UNLOCKED), Cooldown-Check bestanden.
+- **Wahlkriterium**: `open201miles/open-compute` (`C:\_Local_DEV\repos\open-compute`, Remote `https://github.com/open201miles/open-compute.git`, Branch `master`) gewählt laut `_tools/repo_radar.py candidates --path a` (Ruhezustand >35.4h > 24h Cooldown, letzte Pfad A Prüfung am 2026-09-09 vor 3 Tagen). 100% sauberer Git-Zustand auf Branch `master`, 0 aktive Locks im kanonischen Lock-System (`lock_status.py`: UNLOCKED), Cooldown-Check bestanden.
 - **Status & Reifegrad**: Production/Stable v0.9.0; 694 automatisierte Unit- und Vertragstests grün (100% pass, 2 skipped), Zero-Dependency Standardbibliothek-Kern, vollständige Model-Agnostizismus-Abstraktion (Claude, OpenAI CUA, Mock).
 - **Durchgeführte Hygiene- & Härtungsmaßnahmen**:
   1. **CI-Workflow-Härtung (`.github/workflows/tests.yml`)**: Job-Timeout `timeout-minutes: 15` eingezogen, Pytest-Aufruf auf standardisierte Flags `python -X utf8 -m pytest -ra -v` harmonisiert.
@@ -148,7 +148,7 @@
 
 ## 2026-09-10 — Discoverability, Third-Party Licenses, Invariants & Marketing Audit (v0.9.0)
 
-- **Wahlkriterium**: `ellmos-ai/open-compute` (`C:\_Local_DEV\repos\open-compute`, Remote `https://github.com/ellmos-ai/open-compute.git`, Branch `master`) gewählt laut `_tools/repo_radar.py candidates --path b` (letzte Pfad B Prüfung am 2026-08-25 vor 16 Tagen, Ruhezustand 32h > 24h Cooldown). 100% sauberer Git-Zustand auf Branch `master`, 0 aktive Locks, Cooldown-Check bestanden.
+- **Wahlkriterium**: `open201miles/open-compute` (`C:\_Local_DEV\repos\open-compute`, Remote `https://github.com/open201miles/open-compute.git`, Branch `master`) gewählt laut `_tools/repo_radar.py candidates --path b` (letzte Pfad B Prüfung am 2026-08-25 vor 16 Tagen, Ruhezustand 32h > 24h Cooldown). 100% sauberer Git-Zustand auf Branch `master`, 0 aktive Locks, Cooldown-Check bestanden.
 - **Status & Reifegrad**: Production/Stable v0.9.0; 689 automatisierte Unit- und Vertragstests grün (100% pass), Zero-Dependency Standardbibliothek-Kern, vollständige Model-Agnostizismus-Abstraktion (Claude, OpenAI CUA, Mock).
 
 ### 1. Ziel-Personas & Marktsegmente

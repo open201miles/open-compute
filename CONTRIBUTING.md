@@ -7,7 +7,7 @@
 <a id="english"></a>
 ## English
 
-Thank you for your interest in contributing to **open-compute** (`ellmos-ai/open-compute`), a model-agnostic, dependency-light computer-use core for autonomous AI agents and desktop automation across Anthropic Claude, OpenAI CUA, and deterministic offline mock backends.
+Thank you for your interest in contributing to **open-compute** (`open201miles/open-compute`), a model-agnostic, dependency-light computer-use core for autonomous AI agents and desktop automation across Anthropic Claude, OpenAI CUA, and deterministic offline mock backends.
 
 ### 1. Architectural Principles & 10 Governance Invariants
 
@@ -71,7 +71,7 @@ This software is provided free of charge under the permissive MIT License. In ac
 <a id="deutsch"></a>
 ## Deutsch
 
-Vielen Dank für Ihr Interesse an einer Mitarbeit an **open-compute** (`ellmos-ai/open-compute`), einem modell-agnostischen, abhängigkeitsarmen Computer-Use-Kern für autonome KI-Agenten und Desktop-Automatisierung über Anthropic Claude, OpenAI CUA und deterministische Offline-Mock-Backends.
+Vielen Dank für Ihr Interesse an einer Mitarbeit an **open-compute** (`open201miles/open-compute`), einem modell-agnostischen, abhängigkeitsarmen Computer-Use-Kern für autonome KI-Agenten und Desktop-Automatisierung über Anthropic Claude, OpenAI CUA und deterministische Offline-Mock-Backends.
 
 ### 1. Architektur-Prinzipien & 10 Governance-Invarianten
 

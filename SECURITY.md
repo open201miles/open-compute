@@ -19,7 +19,7 @@ If you discover a security vulnerability in `open-compute`, please report it res
 
 1. **Do not open a public issue.**
 2. **Use GitHub Private Vulnerability Reporting (Preferred):**
-   Submit a draft advisory via [GitHub Security Advisories](https://github.com/ellmos-ai/open-compute/security/advisories).
+   Submit a draft advisory via [GitHub Security Advisories](https://github.com/open201miles/open-compute/security/advisories).
 3. **Direct Email Contact:**
    Send an encrypted or detailed report to the security maintainers:
    - `security@ellmos.ai`
@@ -65,7 +65,7 @@ Falls Sie eine Sicherheitslücke in `open-compute` entdecken, melden Sie diese b
 
 1. **Kein öffentliches GitHub-Issue eröffnen.**
 2. **GitHub Private Vulnerability Reporting nutzen (bevorzugt):**
-   Reichen Sie einen Entwurf über [GitHub Security Advisories](https://github.com/ellmos-ai/open-compute/security/advisories) ein.
+   Reichen Sie einen Entwurf über [GitHub Security Advisories](https://github.com/open201miles/open-compute/security/advisories) ein.
 3. **Direkter E-Mail-Kontakt:**
    Senden Sie einen vertraulichen Bericht an das Sicherheitsteam:
    - `security@ellmos.ai`
