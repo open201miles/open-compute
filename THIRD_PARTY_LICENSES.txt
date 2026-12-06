@@ -1,5 +1,5 @@
 THIRD-PARTY LICENSES & LEVEL 1 SBOM NOTICE
-Project: ellmos-ai/open-compute (open-compute)
+Project: open201miles/open-compute (open-compute)
 Audited: 2026-10-03 (Prior audits: 2026-10-01, 2026-09-28, 2026-09-23, 2026-09-20, 2026-09-14, 2026-09-12, 2026-09-10)
 Repository Version: 0.9.1 (Version Freeze per T-20260920-167562623)
 Repository License: MIT License (see LICENSE)
@@ -82,7 +82,7 @@ Pillow (optional)       Image manipulation, before/after composites            H
 uiautomation (optional) Microsoft UI Automation tree extraction (Windows)      Apache-2.0   yann740/uiautomation
 windows-capture (opt)   DirectX Windows Graphics Capture (WGC) surfaces        MIT          Nathan-Melaku/windows-capture-python
 watchdog (optional)     Filesystem event monitoring for directory triggers     Apache-2.0   gorakhargosh/watchdog
-clirec (optional)       Session recording and playback adapter                 MIT/Apache   ellmos-ai/clirec
+clirec (optional)       Session recording and playback adapter                 MIT/Apache   open201miles/clirec
 mcp (optional)          Model Context Protocol Python SDK (open-compute-mcp)   MIT          modelcontextprotocol/python-sdk
 
 ================================================================================

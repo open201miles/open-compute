@@ -1,6 +1,6 @@
 # Third-Party Licenses & Transparency Notice
 
-> **Project:** `ellmos-ai/open-compute`<br>
+> **Project:** `open201miles/open-compute`<br>
 > **Audited:** 2026-10-03 (Prior audits: 2026-10-01, 2026-09-28, 2026-09-23, 2026-09-20, 2026-09-14, 2026-09-12, 2026-09-10)<br>
 > **Repository License:** [MIT License](LICENSE)<br>
 > **Attribution & SBOM Companion:** [NOTICE](NOTICE) | [Level 1 SBOM (Text)](THIRD_PARTY_LICENSES.txt) | [Contributing](CONTRIBUTING.md)<br>
@@ -35,7 +35,7 @@ The following runtime boundaries apply alongside the license inventory:
 | **uiautomation** *(optional: `uia`)* | Microsoft UI Automation (UIA) tree extraction for Windows semantic scoping | [Apache-2.0](https://github.com/yann740/uiautomation/blob/master/LICENSE) | [yann740/uiautomation](https://github.com/yann740/uiautomation) |
 | **windows-capture** *(optional: `wgc`)* | DirectX Windows Graphics Capture (WGC) for hardware-accelerated desktop surfaces | [MIT](https://github.com/Nathan-Melaku/windows-capture-python/blob/main/LICENSE) | [Nathan-Melaku/windows-capture-python](https://github.com/Nathan-Melaku/windows-capture-python) |
 | **watchdog** *(optional: `watch`)* | Filesystem event monitoring for directory watch and file change triggers | [Apache-2.0](https://github.com/gorakhargosh/watchdog/blob/master/LICENSE) | [gorakhargosh/watchdog](https://github.com/gorakhargosh/watchdog) |
-| **clirec** *(optional: `clirec`)* | Session recording and playback adapter for command-line workflows | [MIT / Apache-2.0](https://github.com/ellmos-ai/clirec) | [ellmos-ai/clirec](https://github.com/ellmos-ai/clirec) |
+| **clirec** *(optional: `clirec`)* | Session recording and playback adapter for command-line workflows | [MIT / Apache-2.0](https://github.com/open201miles/clirec) | [open201miles/clirec](https://github.com/open201miles/clirec) |
 | **mcp** *(optional: `mcp`)* | Model Context Protocol Python SDK for tool exposure (`open-compute-mcp`) | [MIT](https://github.com/modelcontextprotocol/python-sdk/blob/main/LICENSE) | [modelcontextprotocol/python-sdk](https://github.com/modelcontextprotocol/python-sdk) |
 
 ---

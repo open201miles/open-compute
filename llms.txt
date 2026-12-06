@@ -103,9 +103,9 @@ NOT ON PYPI. The name `open-compute` on PyPI belongs to an unrelated project;
 from the repository instead:
 
 ```
-pip install "git+https://github.com/ellmos-ai/open-compute.git"                        # core only, zero runtime deps
-pip install "open-compute[claude] @ git+https://github.com/ellmos-ai/open-compute.git" # + anthropic SDK
-pip install "open-compute[openai] @ git+https://github.com/ellmos-ai/open-compute.git" # + openai SDK
+pip install "git+https://github.com/open201miles/open-compute.git"                        # core only, zero runtime deps
+pip install "open-compute[claude] @ git+https://github.com/open201miles/open-compute.git" # + anthropic SDK
+pip install "open-compute[openai] @ git+https://github.com/open201miles/open-compute.git" # + openai SDK
 ```
 
 ## Quick start

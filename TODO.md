@@ -348,7 +348,7 @@ Entscheidungen blockiert Phase 1; alle blockieren eine produktive Freigabe.
   https://pypi.org/project/open-compute/ liegt seit Version 0.1.9 ein *anderes* Projekt
   („Open Compute — multi-agent systems for healthtech"). Bis 2026-07-26 wiesen README (EN/DE),
   `llms.txt` und `SKILL.md` mit `pip install open-compute` also auf ein fremdes Paket. Die
-  Anleitungen zeigen jetzt auf `git+https://github.com/ellmos-ai/open-compute.git` — das ist
+  Anleitungen zeigen jetzt auf `git+https://github.com/open201miles/open-compute.git` — das ist
   die ehrliche Zwischenlösung, aber keine Entscheidung. Zu entscheiden: entweder einen freien
   Distributionsnamen wählen (z. B. `open-compute-core`, `ellmos-open-compute`) und
   veröffentlichen, oder bewusst git-only bleiben und das im README als Dauerzustand benennen.
@@ -562,7 +562,7 @@ derselbe Befund wie 2026-06-20 („schleppend") — deshalb hier fortgeschrieben
    **„Prozess-Persistenz"** weiter unten (Python-Neustart pro `oc do`), danach der
    **„Live-Bild-Modus `oc watch`"**. Beide sind offen und adressieren genau diese Klage.
    Zusätzlich launcher-seitig: der npm-Launcher zieht den Server per `uvx` bei jedem Start von
-   GitHub (Kaltstart) — das gehört in den Launcher (`ellmos-ai/open-compute-mcp`), nicht hierher.
+   GitHub (Kaltstart) — das gehört in den Launcher (`open201miles/open-compute-mcp`), nicht hierher.
 2. **Schnellere Problemlokalisierung** → NEU, bisher nirgends erfasst (siehe eigener Punkt unten).
 3. **Automatisierung von Teilprozessen im Modul** → deckt sich mit **„Semantisches Zielen"** und
    der Makro-/Batch-Linie; offen ist die Bündelung wiederkehrender Schrittfolgen (siehe unten).
@@ -727,7 +727,7 @@ speisen ein gemeinsames „Weltbild", das der Agent liest — statt reinem Pixel
 
 ## clirec — externer Aufnahmekanal
 
-`clirec` ist jetzt ein eigenes Repo/Paket: https://github.com/ellmos-ai/clirec.
+`clirec` ist jetzt ein eigenes Repo/Paket: https://github.com/open201miles/clirec.
 `open-compute` behält nur den lazy geladenen `oc rec`-Shim und alte Import-Wrapper.
 Neue Recorder-/Ringpuffer-/Pause-Hotkey-/Replay-Arbeit gehört in das `clirec`-Repo.
 

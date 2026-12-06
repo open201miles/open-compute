@@ -6,7 +6,7 @@
 ## clirec — externer Aufnahmekanal
 
 `clirec` wurde aus `open_compute/clirec/` in ein eigenes Repository ausgelagert:
-https://github.com/ellmos-ai/clirec
+https://github.com/open201miles/clirec
 
 `open-compute` behält nur einen lazy geladenen `oc rec`-Kompatibilitäts-Shim und
 die alte `open_compute.clirec.*`-Import-Namespace als Wrapper. Operative Arbeit

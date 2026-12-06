@@ -1773,7 +1773,7 @@ def _missing_clirec() -> None:
     _die(
         "oc rec now uses the optional external `clirec` package. "
         "Install it with `pip install clirec`, "
-        "`pip install git+https://github.com/ellmos-ai/clirec.git`, "
+        "`pip install git+https://github.com/open201miles/clirec.git`, "
         "or `pip install open-compute[clirec]` after the package release."
     )
 

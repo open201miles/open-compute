@@ -6,7 +6,7 @@
 
 [![Status: Produktion/Stabil v0.9.1](https://img.shields.io/badge/status-0.9.1--stabil-blue)](CHANGELOG.md)
 [![Python: 3.10-3.13](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
-[![Tests Workflow](https://github.com/ellmos-ai/open-compute/actions/workflows/tests.yml/badge.svg)](https://github.com/ellmos-ai/open-compute/actions/workflows/tests.yml)
+[![Tests Workflow](https://github.com/open201miles/open-compute/actions/workflows/tests.yml/badge.svg)](https://github.com/open201miles/open-compute/actions/workflows/tests.yml)
 [![Tests Passed](https://img.shields.io/badge/tests-839%20bestanden%20%7C%20100%25%20gr%C3%BCn-success)](tests)
 [![Geprüft: 2026-10-03](https://img.shields.io/badge/gepr%C3%BCft-2026--10--03-blue.svg)](tests)
 [![Mitwirken: Willkommen](https://img.shields.io/badge/Mitwirken-Willkommen-blue.svg)](CONTRIBUTING.md)
@@ -363,11 +363,11 @@ Die Architektur erzwingt strikte Betriebsinvarianten, um Sicherheit, Wiederholba
 | Repository | Rolle & Spezialisierung | Ökosystem-Integration |
 |:---|:---|:---|
 | [`ellmos-ai/bach`](https://github.com/ellmos-ai/bach) | Orchestrierung & Multi-Agenten-Pipelines | Übergeordnetes Orchestrierungsframework für autonome Workflows. |
-| [`ellmos-ai/usmc`](https://github.com/ellmos-ai/usmc) | Universal State Management & Controller | Zentrale Systemzustandskoordination über verteilte Agenten hinweg. |
-| [`ellmos-ai/connectors`](https://github.com/ellmos-ai/connectors) | Abhängigkeitsfreie asynchrone Konnektoren | Protokolladapter für Telegram, Discord, GitHub und lokale Webhooks. |
-| [`ellmos-ai/clutch`](https://github.com/ellmos-ai/clutch) | Hochleistungs-Kupplung für Multi-Agenten | Latenzarme IPC-Weiterleitung, Handoffs und Prozesskopplung. |
+| [`open201miles/usmc`](https://github.com/open201miles/usmc) | Universal State Management & Controller | Zentrale Systemzustandskoordination über verteilte Agenten hinweg. |
+| [`open201miles/connectors`](https://github.com/open201miles/connectors) | Abhängigkeitsfreie asynchrone Konnektoren | Protokolladapter für Telegram, Discord, GitHub und lokale Webhooks. |
+| [`open201miles/clutch`](https://github.com/open201miles/clutch) | Hochleistungs-Kupplung für Multi-Agenten | Latenzarme IPC-Weiterleitung, Handoffs und Prozesskopplung. |
 | [`ellmos-ai/companion-for-agy`](https://github.com/ellmos-ai/companion-for-agy) | Desktop-Begleiter & Supervisor | Hintergrundüberwachung und Indikator-Overlay für Antigravity. |
-| [`ellmos-ai/system-auditor`](https://github.com/ellmos-ai/system-auditor) | Diagnose-Suite für Multi-Agenten | Tiefgehende Betriebssystem-, Host- und Prozessgesundheitsprüfung. |
+| [`open201miles/system-auditor`](https://github.com/open201miles/system-auditor) | Diagnose-Suite für Multi-Agenten | Tiefgehende Betriebssystem-, Host- und Prozessgesundheitsprüfung. |
 | [`dev-bricks/lock-master`](https://github.com/dev-bricks/lock-master) | Kanonische Lock-Synchronisation | Geräteübergreifende Datei- und Prozesssperren-Verwaltung. |
 | [`dev-bricks/ticket-master`](https://github.com/dev-bricks/ticket-master) | Einheitliche Ticket- & Vorgangssteuerung | Repository-übergreifendes Issue-Tracking und Aufgabenverteilung. |
 | [`dev-bricks/automation-master`](https://github.com/dev-bricks/automation-master) | Aufgaben-Lebenszyklus-Supervisor | Zeitgesteuerte Orchestrierung, Sidecar-Überwachung und Heartbeats. |
@@ -387,8 +387,8 @@ Die Architektur erzwingt strikte Betriebsinvarianten, um Sicherheit, Wiederholba
 > diesem Repository installieren:
 
 ```bash
-pip install "git+https://github.com/ellmos-ai/open-compute.git"                        # nur Kern, keine Laufzeit-Abhängigkeiten
-pip install "open-compute[claude] @ git+https://github.com/ellmos-ai/open-compute.git" # + anthropic-SDK
+pip install "git+https://github.com/open201miles/open-compute.git"                        # nur Kern, keine Laufzeit-Abhängigkeiten
+pip install "open-compute[claude] @ git+https://github.com/open201miles/open-compute.git" # + anthropic-SDK
 ```
 
 Dieselbe `extra @ git+…`-Form gilt für jedes Extra:
@@ -413,7 +413,7 @@ einem Klon heraus: `pip install -e ".[local,claude]"` im Wurzelverzeichnis.
 Bis `clirec` als Paket veröffentlicht ist, für `oc rec` direkt installieren:
 
 ```bash
-pip install git+https://github.com/ellmos-ai/clirec.git
+pip install git+https://github.com/open201miles/clirec.git
 ```
 
 Python 3.10+.
@@ -432,7 +432,7 @@ Aktion:
 
 ```bash
 # 1. Lokales Extra installieren (Windows; Screenshot + Input)
-pip install "open-compute[local] @ git+https://github.com/ellmos-ai/open-compute.git"
+pip install "open-compute[local] @ git+https://github.com/open201miles/open-compute.git"
 
 # 2. Screenshot aufnehmen — landet automatisch in _session/ (nie lose auf dem Desktop)
 oc capture
@@ -749,7 +749,7 @@ resident (kein Python-Neustart pro Aktion) und liefert Screenshots als MCP-**Bil
 Blöcke zurück. Für echtes Capture/Input Windows-only.
 
 ```bash
-pip install "open-compute[mcp,local,uia,wgc] @ git+https://github.com/ellmos-ai/open-compute.git"
+pip install "open-compute[mcp,local,uia,wgc] @ git+https://github.com/open201miles/open-compute.git"
 open-compute-mcp          # stdio-Server (Console-Script)
 ```
 
@@ -971,14 +971,14 @@ Client-Konfiguration (über `uvx`, ohne manuelle Installation):
 ```json
 { "mcpServers": { "open-compute": {
   "command": "uvx",
-  "args": ["--from", "open-compute[mcp,local,uia] @ git+https://github.com/ellmos-ai/open-compute.git", "open-compute-mcp"] } } }
+  "args": ["--from", "open-compute[mcp,local,uia] @ git+https://github.com/open201miles/open-compute.git", "open-compute-mcp"] } } }
 ```
 
 Der Snippet oben startet in der sicheren `confirm`-Obergrenze — der Server *meldet*
 Aktionen, führt sie aber nicht aus. Zum Ausführen `"env": {"OC_SAFETY_MODE":
 "allow_all"}` ergänzen (isolierte VM), gegated durch den Client-Dialog. Ein
 npm-Launcher (`npx open-compute-mcp`) ist für Parität mit Node-MCP-Servern ebenfalls
-verfügbar und im [Glama-MCP-Verzeichnis](https://glama.ai/mcp/servers/ellmos-ai/open-compute-mcp) gelistet.
+verfügbar und im [Glama-MCP-Verzeichnis](https://glama.ai/mcp/servers/open201miles/open-compute-mcp) gelistet.
 Der MCP-Server ist ideal für kurze Inline-Aufgaben; für lange,
 kontextlastige Läufe weiterhin an einen selbst gespawnten Subagenten delegieren und
 die Tools darin nutzen.
@@ -1100,7 +1100,7 @@ konfigurierbar
   produktive Verdrahtung des Headless-Kerns sind **nicht implementiert oder
   aktiviert**.
 - `oc rec` ist ein **lazy geladener Kompatibilitäts-Shim** für das externe
-  Paket [`ellmos-ai/clirec`](https://github.com/ellmos-ai/clirec); `clirec`
+  Paket [`open201miles/clirec`](https://github.com/open201miles/clirec); `clirec`
   wird nur für Aufnahme-/Replay-Workflows benötigt.
 - Der UIA-Feed ist **Windows-only**; Linux (AT-SPI) und macOS (AXUIElement)
   Accessibility-Feeds sind **offen / geplant**.
