@@ -89,10 +89,18 @@ Auswahlbox über mehrere Schritte aufziehen (als Batch):
 ### Kompakter Flow (empfohlen)
 
 ```
-CAPTURE → SEE → REASON → [BATCH-DO mit --label] → REPEAT
+SURFACE-MAP (Feed #0) → [Cowork/WebMCP/API/URL nutzen] → sonst CAPTURE → SEE → REASON → [BATCH-DO mit --label] → REPEAT
 ```
 
 ### Schritt-für-Schritt
+
+0. **FEED #0 (Surface-Map / Zugriffsleiter)** — vor dem ersten Screenshot prüfen:
+   ```
+   python -m open_compute.cli surface-map get "<url-oder-app>"
+   ```
+   (bzw. MCP `surface_map_get`). Nutze immer den höchsten verfügbaren Kanal in der
+   Zugriffsleiter: `cowork_protocol` > `webmcp` > `api_cli` > `url_shortcuts` > `ui_surface`
+   und respektiere `forbidden_zones`. Wenn kein höherer Kanal ausreicht, weiter mit Schritt 1.
 
 1. **CAPTURE** — Screenshot aufnehmen:
    ```
@@ -305,6 +313,11 @@ python -m open_compute.cli watch-dir /tmp/downloads --for 5    # 5 Sekunden samm
 python -m open_compute.cli watch-dir /tmp/downloads --once     # einmaliger Snapshot-Diff
 # Antwort: JSON-Array von Events [{name, role, src, dst}, ...]
 # Ohne --for/--once: läuft bis Ctrl-C
+
+# Surface Maps (Feed #0: Zugriffsleiter + semantische Karten)
+python -m open_compute.cli surface-map list
+python -m open_compute.cli surface-map get github.com
+python -m open_compute.cli surface-map validate
 
 # Autonomer Loop (Modus B — braucht API-Key)
 python -m open_compute.cli run "Öffne die Einstellungen" --backend claude --max-steps 10

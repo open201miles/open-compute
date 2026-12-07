@@ -75,8 +75,16 @@ These are documentation languages; they do not imply complete runtime localizati
 - `perception_filter.py` -- strict host-supplied token profiles for semantic-first
   UIA packets, focus-centered visual lenses, excluded-window blanking, and
   tool/action allowlists. (fully implemented + tested)
-- `mcp_server.py` -- 18 native tools, including `observe_filtered` and
-  `capture_filtered`; `do(profile=...)` enforces the same action allowlist.
+- `surface_map.py` -- Feed #0 persistent UI & 5-tier access-ladder surface maps
+  (`cowork_protocol > webmcp > api_cli > url_shortcuts > ui_surface`),
+  fail-closed pixel-drift / secret-redaction / stored-prompt-injection guards,
+  curated-card protection, TTL/staleness tracking, and bundled reference maps
+  in `open_compute/surface_maps_builtin/`. (fully implemented + tested)
+- `mcp_server.py` -- native MCP tools including `observe_filtered`,
+  `capture_filtered`, and Feed #0 tools (`surface_map_get`, `surface_map_list`,
+  `surface_map_record`, `surface_map_mark_stale`); `do(profile=...)` enforces
+  the same action allowlist.
+- `cli.py` -- `oc` CLI including `oc surface-map list|get|validate`.
 - `.github/workflows/tests.yml` -- mock-only pytest and compile check on
   Python 3.10, 3.11, 3.12, and 3.13 with ruff lint check and concurrency control.
 

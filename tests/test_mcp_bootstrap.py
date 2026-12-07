@@ -117,6 +117,12 @@ def test_bootstrap_handoff_keeps_tools_available() -> None:
         assert tools_response["id"] == 2
         assert "chat" in names
         assert {"cowork_status", "cowork_next", "cowork_observe", "cowork_lens", "cowork_reply"} <= names
-        assert len(names) == 24
+        assert {
+            "surface_map_get",
+            "surface_map_list",
+            "surface_map_record",
+            "surface_map_mark_stale",
+        } <= names
+        assert len(names) == 28
     finally:
         _stop(process)

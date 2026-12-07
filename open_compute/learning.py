@@ -597,3 +597,36 @@ class LearningManager:
             except Exception:  # noqa: BLE001
                 pass
         return True
+
+    # ------------------------------------------------------------------
+    # Integration: Stage-2 Surface-Map outcome & auto-stale bridge
+    # ------------------------------------------------------------------
+
+    def record_surface_outcome(
+        self,
+        target: str,
+        view: str | None = None,
+        *,
+        element: str = "",
+        success: bool = True,
+        reason: str = "",
+    ) -> ActionOutcome:
+        """Log a surface-map action outcome and mark matching maps stale on failure."""
+        action_label = f"surface:{view}" if view else "surface_access"
+        outcome = self.log_outcome(
+            "surface_map",
+            target,
+            action_label,
+            success=success,
+            note=reason or element,
+        )
+        if not success:
+            try:
+                from .surface_map import SurfaceMapStore
+
+                store = SurfaceMapStore(state_dir=self._state_dir)
+                detail = reason or (f"semantic target mismatch: {element}" if element else "surface outcome failed")
+                store.mark_stale(target, view=view, reason=detail)
+            except Exception:  # noqa: BLE001 - best-effort; card may not exist yet
+                pass
+        return outcome

@@ -180,7 +180,7 @@ flowchart TD
     subgraph SafetyLayer ["Central Safety & Governance"]
         BACK --> ACT[Canonical Action Schema<br/>click, type, key, scroll, drag, wait]
         ACT --> SG[Safety Policy Gate<br/>confirm / allow_all / read_only]
-        SG --> GW[MCP grace window<br/>4s default; operator can set 0]
+        SG --> GW["MCP grace window<br/>4s default; operator can set 0"]
         GW --> ABORT{Emergency Stop /<br/>Operator Interruption?}
         ABORT -- Yes --> STOP[Abort Session & Teardown]
         ABORT -- No --> EXEC[Executor Dispatcher]
@@ -467,6 +467,11 @@ oc window minimize --hwnd 42 --yes
 # 3i. Bounded, deduplicated window capture (full screen needs explicit opt-in)
 oc capture-series --window "Word" --max-frames 8 --stable-frames 2
 
+# 3j. Feed #0 surface maps (check Cowork/WebMCP/API/URL ladder before UI clicks)
+oc surface-map list
+oc surface-map get github.com
+oc surface-map validate
+
 # 4. Recapture and repeat until done (or read the "composite" After-shot directly).
 ```
 
@@ -691,13 +696,15 @@ pip install "open-compute[mcp,local,uia,wgc] @ git+https://github.com/open201mil
 open-compute-mcp          # stdio server (console script)
 ```
 
-**Tools (19):** `capture` · `observe_filtered` · `capture_filtered` · `do`
+**Tools:** `surface_map_get` / `surface_map_list` / `surface_map_record` /
+`surface_map_mark_stale` (Feed #0 access-ladder warmstart: `cowork_protocol > webmcp > api_cli > url_shortcuts > ui_surface`) · `capture` · `observe_filtered` · `capture_filtered` · `do`
 (single or batch canonical actions) · `tree` ·
 `click_name` · `invoke` (UIA semantic targeting) · `list_windows` ·
 `get_screen_size` · `watch_dir` · `push_status` · `rec_replay` · `signal_show` /
 `signal_hide` / `signal_status` / `signal_abort` (human-in-the-loop screen
 signal) · `chat` (human-to-model) · `note_observation` (model-to-human,
-non-modal notes window) · `talk` (push-to-talk). Coordinates are
+non-modal notes window) · `talk` (push-to-talk) · `cowork_status` / `cowork_next` /
+`cowork_observe` / `cowork_lens` / `cowork_reply`. Coordinates are
 normalized 0..1; `list_windows` and `get_screen_size` describe that frame, so the
 client can name a window exactly instead of guessing a title substring.
 
@@ -1023,6 +1030,13 @@ is configurable on the backend
 - **`LearningManager`** (v0.6, `open_compute/learning.py`): Bandit/Bayes weighting
   (`BetaPrior`), use-case profiles (JSON, warmstart via `apply_profile_to_manager()`),
   and cross-session LESSONS-LEARNED (JSONL). All state in gitignored `_state/`.
+- **`SurfaceMapStore`** (`open_compute/surface_map.py`): Feed #0 persistent
+  `.surface.md` warmstart cards with a strict 5-tier access ladder
+  (`cowork_protocol > webmcp > api_cli > url_shortcuts > ui_surface`),
+  `forbidden_zones`, fail-closed pixel-coordinate / secret-redaction /
+  stored-prompt-injection guards, curated-card protection, TTL/auto-stale
+  tracking, bundled pilot reference maps in `open_compute/surface_maps_builtin/`,
+  MCP tools (`surface_map_*`), and `oc surface-map list|get|validate`.
 
 **Interface / stub (honest)**
 
