@@ -92,6 +92,47 @@ kein Polling, kein Keylogging. Die Tests injizieren beide Zeitquellen und rufen
 die native Windows-API nicht auf. Eine Live-Verdrahtung bleibt ein separates
 Abnahmegate.
 
+## Feed #0: Persistente Surface-Maps (`surface_map.py`) & 5-stufige Zugriffsleiter
+
+Vor dem ersten `capture` oder `tree` steht ein schreibgeschützter Warmstart (**Feed #0**):
+persistente, kompakte Karten (`<state_dir>/surface_maps/<target>.surface.md` plus mitgelieferte
+kuratierte Referenzkarten unter `open_compute/surface_maps_builtin/`), Schema
+`open-compute.surface-map.v1`.
+
+### 5-stufige Zugriffsleiter (*Native when available, bridged when necessary, UI click strictly last*)
+
+Jede Karte führt ganz oben den Pflichtblock `access_ladder` in strikter Priorität:
+
+1. **`cowork_protocol`** (`native` | `extension` | `absent` | `unknown`): Direkte Cowork-Brücke
+   oder Browser-Extension (`cowork_read_focus`, `cowork_request_context`, `cowork_offer_action`,
+   `cowork_execute_solo` mit begrenztem Surface-Lease). Überspringt UI-Klicks komplett.
+2. **`webmcp`** (`native` | `bridged` | `absent` | `unknown`): Browser-`navigator.modelContext`
+   / WebMCP-Tools ohne Pixel-Umweg.
+3. **`api_cli`** (`available` | `partial` | `absent` | `unknown`): Direkte API-/CLI-/MCP-Abkürzungen
+   (z. B. `gh api`, REST/OpenAPI-Funde aus `ApiProber`, `devvit`, Store-APIs).
+4. **`url_shortcuts`**: Direkt-URLs und Tastaturkürzel, die Klickketten ersparen.
+5. **`ui_surface`** (`ui_fallback_reason` + semantische `views`): Restaktionen entlang echter
+   Wartepunkte (`Entry`, `Precondition`, semantische `Elements` ohne Koordinaten, `Verify`) sowie
+   `forbidden_zones` (`locked`-Sperrzonen).
+
+Ein Beispiel einer nativ Cowork-/WebMCP-fähigen Seite liegt in
+`open_compute/surface_maps_builtin/cowork-enabled.example.surface.md`.
+
+### Sicherheits- und Alterungs-Invarianten (fail-closed)
+
+- **Kein Pixel-Drift:** Rohe Pixel- oder normierte Koordinaten (`x=`, `y=`, `px`, `(123, 456)`,
+  `[0.42, 0.71]`, `rect_px`, `center_norm`) werden beim Schreiben und Validieren blockiert.
+- **Secret-Redaction (`INV-LOCAL-03`):** Tokens, Bearer-Header, API-Keys, Passwörter, Cookies,
+  URL-Userinfo und E-Mail-PII werden mit `***REDACTED***` geschwärzt bzw. abgewiesen.
+- **Stored-Prompt-Injection-Schutz:** `trust: observed` akzeptiert nur begrenzte, einzeilige
+  Faktenfelder und blockt imperative Anweisungsprosa, Frontmatter-Ausbrüche und
+  `forbidden_zones`-Manipulation; `curated`-Karten sind gegen Überschreiben oder Überdecken
+  durch `observed` geschützt.
+- **TTL & Auto-Stale (Stufe 2):** Ablauf nach `last_verified + ttl_days` oder explizites
+  `surface_map_mark_stale` warnt im Warmstart; schlagen `click_name` oder `invoke` bei einem in
+  einer Karte geführten semantischen Element fehl, markiert der Server bzw.
+  `LearningManager.record_surface_outcome` die betroffene Ansicht automatisch als `stale: true`.
+
 ## Die Feeds
 
 1. **Screenshot-Live-Feed** — `live.png`, ~1×/s neu geschrieben; immer ~aktueller Pixel-Stand.

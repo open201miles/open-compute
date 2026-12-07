@@ -181,6 +181,38 @@ _TOOLS: dict[str, dict[str, str]] = {
         "ru": "Короткая заметка-наблюдение от модели человеку, записывается в маленькое всегда-поверх-всех окно заметок (никогда не блокирует, ответа не ожидается — зеркальное отражение `chat()`). Никогда не касается рабочего стола или ввода; не проверяется политикой безопасности и не ждёт окна задержки перед действием. Открывает окно при первом вызове; повторный вызов с `close=true` скрывает его.",
         "zh": "模型向人类发送的简短观察记录，写入一个小型的、始终置顶的记事窗口（从不阻塞，也不期待回复 —— 是 `chat()` 的镜像）。绝不触碰桌面或输入；既不受安全策略的门控，也不受操作前等待窗口的门控。首次调用时打开窗口；再次调用并传入 `close=true` 可将其隐藏。",
     },
+    "surface_map_get": {
+        "en": "Read-only Feed #0 warmstart: load a target's surface map with its 5-tier access ladder (`cowork_protocol > webmcp > api_cli > url_shortcuts > ui_surface`), forbidden zones, staleness warning, and semantic views before calling `capture` or `tree`.",
+        "de": "Nur-Lese-Warmstart (Feed #0): Lädt die Surface-Map eines Ziels samt 5-stufiger Zugriffsleiter (`cowork_protocol > webmcp > api_cli > url_shortcuts > ui_surface`), Sperrzonen, Veralterungswarnung und semantischen Ansichten vor `capture` oder `tree`.",
+        "es": "Inicio rápido de solo lectura (Feed #0): carga el mapa de superficie de un destino con su escalera de acceso de 5 niveles (`cowork_protocol > webmcp > api_cli > url_shortcuts > ui_surface`), zonas prohibidas, aviso de obsolescencia y vistas semánticas antes de `capture` o `tree`.",
+        "ja": "読み取り専用 Feed #0 ウォームスタート：`capture` や `tree` の前に、対象サイトのサーフェスマップ（5段階アクセスラダー `cowork_protocol > webmcp > api_cli > url_shortcuts > ui_surface`、禁止ゾーン、鮮度警告、セマンティックビュー）を取得します。",
+        "ru": "Тёплый старт только для чтения (Feed #0): загружает карту поверхности цели с 5-уровневой лестницей доступа (`cowork_protocol > webmcp > api_cli > url_shortcuts > ui_surface`), запретными зонами, предупреждением об устаревании и семантическими представлениями до вызова `capture` или `tree`.",
+        "zh": "只读 Feed #0 预热启动：在调用 `capture` 或 `tree` 之前，读取目标的界面地图，包含 5 级访问阶梯（`cowork_protocol > webmcp > api_cli > url_shortcuts > ui_surface`）、禁止区域、过期警告与语义视图。",
+    },
+    "surface_map_list": {
+        "en": "List available local and bundled surface maps with target, kind, trust, preferred access channel, staleness, and verification date. Read-only.",
+        "de": "Listet verfügbare lokale und mitgelieferte Surface-Maps mit Ziel, Typ, Vertrauensstufe, bevorzugtem Zugriffskanal, Veralterung und Prüfdatum auf. Nur Lesen.",
+        "es": "Lista los mapas de superficie locales e incluidos disponibles con destino, tipo, nivel de confianza, canal de acceso preferido, obsolescencia y fecha de verificación. Solo lectura.",
+        "ja": "利用可能なローカルおよび同梱のサーフェスマップを、対象・種別・信頼度・優先アクセス経路・鮮度・検証日とともに一覧表示します。読み取り専用。",
+        "ru": "Перечисляет доступные локальные и встроенные карты поверхностей с указанием цели, типа, уровня доверия, предпочтительного канала доступа, устаревания и даты проверки. Только чтение.",
+        "zh": "列出可用的本地和内置界面地图，包含目标、类型、信任级别、首选访问通道、过期状态和验证日期。只读。",
+    },
+    "surface_map_record": {
+        "en": "Record sanitized `observed` surface facts (Cowork/WebMCP/API availability and semantic views without coordinates or secrets). Fail-closed against pixel drift, secret leaks, prompt injection, and curated card overwrites.",
+        "de": "Zeichnet sanitierte `observed`-Fakten (Cowork-/WebMCP-/API-Verfügbarkeit und semantische Ansichten ohne Koordinaten oder Secrets) auf. Fail-closed gegen Pixel-Drift, Secret-Leaks, Prompt-Injection und Überschreiben kuratierter Karten.",
+        "es": "Registra hechos `observed` saneados (disponibilidad de Cowork/WebMCP/API y vistas semánticas sin coordenadas ni secretos). Fail-closed contra deriva de píxeles, fugas de secretos, inyección de prompts y sobrescritura de tarjetas curadas.",
+        "ja": "サニタイズ済みの `observed` 事実（座標や秘密情報を含まない Cowork/WebMCP/API の利用可否とセマンティックビュー）を記録します。ピクセル座標・秘密漏洩・プロンプト注入・キュレーション済みカードの上書きを fail-closed で防ぎます。",
+        "ru": "Записывает очищенные `observed`-факты (доступность Cowork/WebMCP/API и семантические представления без координат и секретов). Fail-closed защита от пиксельного дрейфа, утечек секретов, инъекции промптов и перезаписи курируемых карт.",
+        "zh": "记录经过净化的 `observed` 事实（不含坐标与密钥的 Cowork/WebMCP/API 可用性与语义视图）。对像素偏移、密钥泄露、提示注入和覆盖精选卡片执行 fail-closed 拦截。",
+    },
+    "surface_map_mark_stale": {
+        "en": "Mark a surface map or specific view as stale when its semantic layout or access path no longer matches reality (self-heal trigger).",
+        "de": "Markiert eine Surface-Map oder einzelne Ansicht als veraltet, wenn Layout oder Zugriffspfad nicht mehr zur Realität passen (Self-Heal-Trigger).",
+        "es": "Marca un mapa de superficie o una vista específica como obsoleto cuando su diseño semántico o ruta de acceso ya no coincide con la realidad (disparador de autocuración).",
+        "ja": "セマンティック構成やアクセス経路が実態と合わなくなった場合、サーフェスマップまたは特定ビューを古い（stale）状態としてマークします（自己修復トリガー）。",
+        "ru": "Помечает карту поверхности или конкретное представление как устаревшее, если семантическая структура или канал доступа больше не соответствуют реальности (триггер самовосстановления).",
+        "zh": "当语义布局或访问路径与实际情况不再匹配时，将界面地图或特定视图标记为过期（自愈触发器）。",
+    },
 }
 
 

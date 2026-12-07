@@ -1643,7 +1643,12 @@ def click_name(
                         query=query,
                     )
         except InteractionContractError as exc:
-            return exc.to_result()
+            out = exc.to_result()
+            if exc.code in {"target_not_found", "exact_target_required", "low_confidence_target"}:
+                stale_info = _auto_mark_surface_map_stale(identity["title"], query, exc.code)
+                if stale_info is not None:
+                    out["surface_map_stale"] = stale_info
+            return out
         nx, ny = target.center_norm
         act = Action(type=ActionType.LEFT_CLICK, x=nx, y=ny)
         blocked = _gate(act, _make_policy(mode))
@@ -1671,7 +1676,8 @@ def click_name(
                 or current_target.role != target.role
                 or tuple(current_target.rect_px) != tuple(target.rect_px)
             ):
-                raise InteractionContractError(
+                stale_info = _auto_mark_surface_map_stale(identity["title"], query, "target_changed")
+                err = InteractionContractError(
                     "target_changed",
                     "the resolved UI element moved or changed before the click",
                     expected_target={
@@ -1685,6 +1691,9 @@ def click_name(
                         "rect_px": list(current_target.rect_px),
                     },
                 )
+                if stale_info is not None:
+                    err.details["surface_map_stale"] = stale_info
+                raise err
         before_windows = _current_windows(issue_tokens=False)
         auto_err = _ensure_auto_signal()
         started_tick = _now_tick_ms() if _activity_watch_active() else None
@@ -1757,6 +1766,7 @@ def invoke(
     if grace_blocked is not None:
         return grace_blocked
 
+    identity_title = ""
     try:
         if window is None:
             raise InteractionContractError(
@@ -1764,6 +1774,7 @@ def invoke(
                 "invoke requires a descriptor or token from list_windows",
             )
         identity = _resolve_bound_window(window)
+        identity_title = identity["title"]
         feed = _load_uia_feed()
         if hasattr(feed, "resolve_detailed"):
             target = feed.resolve_detailed(
@@ -1825,9 +1836,22 @@ def invoke(
         }
         if auto_err:
             result.update(auto_err)
+        if not ok:
+            stale_info = _auto_mark_surface_map_stale(identity["title"], query, "invoke_failed")
+            if stale_info is not None:
+                result["surface_map_stale"] = stale_info
         return result
     except InteractionContractError as exc:
-        return exc.to_result()
+        out = exc.to_result()
+        if identity_title and exc.code in {
+            "target_not_found",
+            "exact_target_required",
+            "low_confidence_target",
+        }:
+            stale_info = _auto_mark_surface_map_stale(identity_title, query, exc.code)
+            if stale_info is not None:
+                out["surface_map_stale"] = stale_info
+        return out
     finally:
         if not keep_signal:
             signal_hide()
@@ -2880,6 +2904,113 @@ def talk(
         "seconds": result.seconds,
         "reason": result.reason,
     }
+
+
+# ---------------------------------------------------------------------------
+# Feed #0 — Persistent Surface Maps (Cowork > WebMCP > API/CLI > URL > UI)
+# ---------------------------------------------------------------------------
+
+
+def _surface_map_store():
+    from .surface_map import SurfaceMapStore
+
+    return SurfaceMapStore()
+
+
+def _auto_mark_surface_map_stale(
+    window_title: str, query: str, reason_code: str
+) -> dict[str, Any] | None:
+    """Stage-2 Auto-Stale Hook: best-effort stale marking on semantic UI failure."""
+    try:
+        from .surface_map import notify_semantic_failure
+
+        return notify_semantic_failure(window_title, query, reason_code)
+    except Exception:  # noqa: BLE001 - never break click_name/invoke
+        return None
+
+
+@mcp.tool(description=mcp_i18n.tool_description("surface_map_get", _LANG))
+def surface_map_get(target: str, include_markdown: bool = True) -> dict:
+    """Read-only Feed #0 warmstart lookup for a website or desktop app.
+
+    Check this BEFORE calling `capture` or `tree`. Returns the prioritized
+    5-tier `access_ladder` (`cowork_protocol > webmcp > api_cli >
+    url_shortcuts > ui_surface`), `forbidden_zones`, staleness warnings, and
+    compact semantic views.
+    """
+    from .surface_map import SurfaceMapError
+
+    try:
+        return _surface_map_store().get(target, include_markdown=include_markdown)
+    except SurfaceMapError as exc:
+        return exc.to_result()
+
+
+@mcp.tool(description=mcp_i18n.tool_description("surface_map_list", _LANG))
+def surface_map_list() -> list[dict]:
+    """List local and bundled curated surface maps (target, kind, trust, channel, stale)."""
+    return _surface_map_store().list_maps()
+
+
+@mcp.tool(description=mcp_i18n.tool_description("surface_map_record", _LANG))
+def surface_map_record(
+    target: str,
+    kind: str = "web",
+    view: str | None = None,
+    route: str = "",
+    entry: str = "",
+    precondition: str = "",
+    elements: list[dict | str] | None = None,
+    verify: str = "",
+    cowork_protocol: dict | None = None,
+    webmcp: dict | None = None,
+    api_cli: dict | list[str] | None = None,
+    url_shortcuts: list[str] | None = None,
+    ui_fallback_reason: str = "",
+    verified: bool = True,
+) -> dict:
+    """Record sanitized `observed` facts for a target (never overwrites `curated` maps).
+
+    Fail-closed against pixel/normalized coordinates, secret leaks (redacted
+    to `***REDACTED***`), and stored prompt injection. Only `curated` cards may
+    define `forbidden_zones`.
+    """
+    from .surface_map import SurfaceMapError
+
+    try:
+        return _surface_map_store().record_observed(
+            target,
+            kind=kind,
+            view=view,
+            route=route,
+            entry=entry,
+            precondition=precondition,
+            elements=elements,
+            verify=verify,
+            cowork_protocol=cowork_protocol,
+            webmcp=webmcp,
+            api_cli=api_cli,
+            url_shortcuts=url_shortcuts,
+            ui_fallback_reason=ui_fallback_reason,
+            verified=verified,
+        )
+    except SurfaceMapError as exc:
+        return exc.to_result()
+
+
+@mcp.tool(description=mcp_i18n.tool_description("surface_map_mark_stale", _LANG))
+def surface_map_mark_stale(
+    target: str,
+    view: str | None = None,
+    reason: str = "",
+) -> dict:
+    """Mark a surface map (or a specific view within it) as stale."""
+    from .surface_map import SurfaceMapError
+
+    try:
+        return _surface_map_store().mark_stale(target, view=view, reason=reason)
+    except SurfaceMapError as exc:
+        return exc.to_result()
 
 
 # ---------------------------------------------------------------------------
