@@ -44,6 +44,22 @@ from .human_activity import (
 from .loop import AgentLoop, LoopResult, StepTrace
 from .perception import Observation, PerceptionProvider, ScreenshotPerception
 from .safety import Decision, PolicyResult, SafetyPolicy
+from .surface_map import (
+    AccessLadder,
+    ApiCliRung,
+    CoworkProtocolRung,
+    SurfaceElement,
+    SurfaceMap,
+    SurfaceMapError,
+    SurfaceMapSecurityError,
+    SurfaceMapStore,
+    SurfaceMapValidationError,
+    SurfaceView,
+    WebMcpRung,
+    normalize_target,
+    parse_surface_markdown,
+    validate_surface_map,
+)
 from .virtual_pointer import (
     PointerAuditPort,
     PointerAuditStamp,
@@ -168,6 +184,20 @@ __all__ = [
     "SafetyPolicy",
     "PolicyResult",
     "Decision",
+    "AccessLadder",
+    "ApiCliRung",
+    "CoworkProtocolRung",
+    "SurfaceElement",
+    "SurfaceMap",
+    "SurfaceMapError",
+    "SurfaceMapSecurityError",
+    "SurfaceMapStore",
+    "SurfaceMapValidationError",
+    "SurfaceView",
+    "WebMcpRung",
+    "normalize_target",
+    "parse_surface_markdown",
+    "validate_surface_map",
     "Executor",
     "SemanticBrowserDriver",
     "MockExecutor",

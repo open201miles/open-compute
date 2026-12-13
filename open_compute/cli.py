@@ -2323,6 +2323,118 @@ def cmd_talk(args: list[str]) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Surface-Map sub-command (Feed #0: persistent access-ladder & semantic maps)
+# ---------------------------------------------------------------------------
+
+
+def cmd_surface_map(args: list[str]) -> None:
+    """oc surface-map list | get <target> [--raw] | validate [<target-or-path>]"""
+    import argparse
+
+    p = argparse.ArgumentParser(
+        prog="oc surface-map",
+        description="Inspect and validate Feed #0 surface maps.",
+    )
+    sub = p.add_subparsers(dest="action", required=True)
+
+    sub.add_parser("list", help="List available local and bundled surface maps.")
+
+    p_get = sub.add_parser("get", help="Load a surface map by target URL, domain, or app.")
+    p_get.add_argument("target", help="Domain, URL, or app name (e.g. github.com).")
+    p_get.add_argument(
+        "--raw", action="store_true", help="Print the raw .surface.md card instead of JSON."
+    )
+
+    p_val = sub.add_parser("validate", help="Validate surface maps (schema, security, line budget).")
+    p_val.add_argument(
+        "target_or_path",
+        nargs="?",
+        default=None,
+        help="Optional target name or .surface.md path; omit to validate all cards.",
+    )
+    p_val.add_argument(
+        "--no-line-limit",
+        action="store_true",
+        help="Do not fail on cards exceeding 120 lines.",
+    )
+
+    ns = p.parse_args(args)
+
+    from .surface_map import (
+        SurfaceMapError,
+        SurfaceMapStore,
+        parse_surface_markdown,
+        validate_surface_map,
+    )
+
+    store = SurfaceMapStore()
+
+    if ns.action == "list":
+        print(json.dumps(store.list_maps(), ensure_ascii=False, indent=2))
+        return
+
+    if ns.action == "get":
+        try:
+            res = store.get(ns.target, include_markdown=True)
+        except SurfaceMapError as exc:
+            print(json.dumps(exc.to_result(), ensure_ascii=False, indent=2))
+            sys.exit(1)
+        if not res.get("found") or not res.get("valid", True):
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            sys.exit(1)
+        if ns.raw:
+            sys.stdout.write(str(res.get("card_markdown", "")))
+            return
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return
+
+    strict = not ns.no_line_limit
+    if ns.target_or_path:
+        candidate = pathlib.Path(ns.target_or_path)
+        if candidate.is_file():
+            try:
+                card = parse_surface_markdown(candidate.read_text(encoding="utf-8"))
+                info = validate_surface_map(card, strict_line_limit=strict)
+                print(json.dumps({"valid": True, **info, "path": str(candidate)}, ensure_ascii=False, indent=2))
+                return
+            except SurfaceMapError as exc:
+                print(json.dumps({**exc.to_result(), "valid": False, "path": str(candidate)}, ensure_ascii=False, indent=2))
+                sys.exit(1)
+        else:
+            res = store.get(ns.target_or_path, include_markdown=True)
+            if not res.get("found") or not res.get("valid", False):
+                print(json.dumps(res, ensure_ascii=False, indent=2))
+                sys.exit(1)
+            card = parse_surface_markdown(str(res["card_markdown"]))
+            try:
+                info = validate_surface_map(card, strict_line_limit=strict)
+                print(json.dumps({"valid": True, **info}, ensure_ascii=False, indent=2))
+                return
+            except SurfaceMapError as exc:
+                print(json.dumps({**exc.to_result(), "valid": False}, ensure_ascii=False, indent=2))
+                sys.exit(1)
+
+    reports = store.validate_all(strict_line_limit=strict)
+    passed = sum(1 for r in reports if r.get("valid"))
+    failed = len(reports) - passed
+    print(
+        json.dumps(
+            {
+                "valid": failed == 0,
+                "count": len(reports),
+                "passed": passed,
+                "failed": failed,
+                "results": reports,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    if failed > 0:
+        sys.exit(1)
+
+
+# ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
 
@@ -2358,6 +2470,7 @@ def main() -> None:
               oc rec validate <file.clirec> | list [--dir DIR]
               oc rec replay <file.clirec> [--param k=v ...] [--mode MODE] [--yes]
               oc rec start <name>   (Ctrl+C to stop & save)
+              oc surface-map list | get <target> [--raw] | validate [<target-or-path>]
             """))
         sys.exit(0)
 
@@ -2403,11 +2516,13 @@ def main() -> None:
         cmd_talk(rest)
     elif cmd == "rec":
         cmd_rec(rest)
+    elif cmd == "surface-map":
+        cmd_surface_map(rest)
     else:
         _die(
             f"unknown command {cmd!r}; expected capture | capture-series | "
             "session | window | do | run | tree | click-name | invoke | push | "
-            "watch-dir | signal | chat | talk | rec"
+            "watch-dir | signal | chat | talk | rec | surface-map"
         )
 
 

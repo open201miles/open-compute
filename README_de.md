@@ -185,7 +185,7 @@ flowchart TD
     subgraph SafetyLayer ["Zentrale Sicherheit & Governance"]
         BACK --> ACT[Kanonisches Aktionsschema<br/>click, type, key, scroll, drag, wait]
         ACT --> SG[Safety-Policy-Gate<br/>confirm / allow_all / read_only]
-        SG --> GW[MCP-Grace-Window<br/>4s Standard; Betreiber kann 0 setzen]
+        SG --> GW["MCP-Grace-Window<br/>4s Standard; Betreiber kann 0 setzen"]
         GW --> ABORT{Not-Aus /<br/>Bediener-Unterbrechung?}
         ABORT -- Ja --> STOP[Sitzungsabbruch & Bereinigung]
         ABORT -- Nein --> EXEC[Treiber-Dispatcher]
@@ -475,6 +475,11 @@ oc window minimize --hwnd 42 --yes
 # 3i. Begrenzte, deduplizierte Fenster-Capture-Serie
 oc capture-series --window "Word" --max-frames 8 --stable-frames 2
 
+# 3j. Feed #0 Surface-Maps (Cowork/WebMCP/API/URL-Zugriffsleiter vor UI-Klicks prüfen)
+oc surface-map list
+oc surface-map get github.com
+oc surface-map validate
+
 # 4. Neuen Screenshot aufnehmen, wiederholen bis fertig.
 #    Alternativ: After-Shot direkt aus dem Composite lesen → ein Roundtrip weniger.
 ```
@@ -753,13 +758,15 @@ pip install "open-compute[mcp,local,uia,wgc] @ git+https://github.com/open201mil
 open-compute-mcp          # stdio-Server (Console-Script)
 ```
 
-**Tools (19):** `capture` · `observe_filtered` · `capture_filtered` · `do`
+**Tools:** `surface_map_get` / `surface_map_list` / `surface_map_record` /
+`surface_map_mark_stale` (Feed-#0-Warmstart über Zugriffsleiter `cowork_protocol > webmcp > api_cli > url_shortcuts > ui_surface`) · `capture` · `observe_filtered` · `capture_filtered` · `do`
 (Einzel- oder Batch-Aktionen) · `tree` · `click_name` ·
 `invoke` (semantisches UIA-Zielen) · `list_windows` · `get_screen_size` ·
 `watch_dir` · `push_status` · `rec_replay` · `signal_show` / `signal_hide` /
 `signal_status` / `signal_abort` (Human-in-the-Loop-Bildschirmsignal) ·
 `chat` (Mensch→Modell) · `note_observation` (Modell→Mensch, nicht-modales
-Notizfenster) · `talk` (Push-to-Talk). Koordinaten normiert 0..1;
+Notizfenster) · `talk` (Push-to-Talk) · `cowork_status` / `cowork_next` /
+`cowork_observe` / `cowork_lens` / `cowork_reply`. Koordinaten normiert 0..1;
 `list_windows` und `get_screen_size` beschreiben genau diesen Rahmen — der Client
 kann ein Fenster damit exakt benennen, statt einen Titel zu raten.
 
@@ -1086,6 +1093,13 @@ konfigurierbar
 - **`LearningManager`** (v0.6, `open_compute/learning.py`): Bandit/Bayes-Gewichtung
   (`BetaPrior`), Use-Case-Profile (JSON, Warmstart via `apply_profile_to_manager()`),
   Cross-Session-LESSONS-LEARNED (JSONL). Zustand in gitignoriertem `_state/`.
+- **`SurfaceMapStore`** (`open_compute/surface_map.py`): Persistente Feed-#0-Warmstartkarten
+  (`.surface.md`) mit strikter 5-stufiger Zugriffsleiter
+  (`cowork_protocol > webmcp > api_cli > url_shortcuts > ui_surface`),
+  `forbidden_zones`, Fail-Closed-Wächtern gegen Pixel-Drift, Secret-Leaks und
+  Stored-Prompt-Injection, Schutz kuratierter Karten, TTL-/Auto-Stale-Prüfung,
+  mitgelieferten Pilotkarten unter `open_compute/surface_maps_builtin/`,
+  MCP-Tools (`surface_map_*`) sowie `oc surface-map list|get|validate`.
 
 **Interface / Stub (ehrlich gekennzeichnet)**
 
