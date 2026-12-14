@@ -223,8 +223,7 @@ class MetadataAndDiscoverabilityContractTests(unittest.TestCase):
         self.assertIn("https://github.com/open201miles/open-compute/security/advisories", sec_text)
         self.assertIn("https://github.com/open201miles/open-compute/security/advisories/new", sec_text)
 
-    def test_security_contact_fallback_without_dead_mailboxes(self):
-        """PVR is disabled for this repository: a detail-free issue fallback replaces the dead mailboxes."""
+        # PVR is disabled for this repository: a detail-free issue fallback replaces the dead mailboxes.
         dead = ("@ellmos.ai", "@open-bricks.org", "@lukasgeiger.com")
         for rel in ("SECURITY.md", "CONTRIBUTING.md", "README.md", "README_de.md", "README_es.md",
                     "README_fr.md", "THIRD_PARTY_LICENSES.md", "THIRD_PARTY_LICENSES.txt"):
