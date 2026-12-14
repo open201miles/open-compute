@@ -1171,7 +1171,7 @@ This software and associated automation harnesses are provided free of charge ("
 
 ### Security Response SLA
 
-In alignment with our open-source commitment to safe local-first automation, vulnerabilities reported via canonical channels (`security@ellmos.ai`, `security@open-bricks.org`) receive an initial acknowledgment within **48 hours** and formal triage within **5 business days** (see [`SECURITY.md`](SECURITY.md)).
+In alignment with our open-source commitment to safe local-first automation, vulnerabilities reported via GitHub Private Vulnerability Reporting or the detail-free fallback in [`SECURITY.md`](SECURITY.md) receive an initial acknowledgment within **48 hours** and formal triage within **5 business days** as best-effort targets, not a contractual guarantee. There is no monitored security mailbox.
 
 ### Machine-Readable Context & LLM Integration
 

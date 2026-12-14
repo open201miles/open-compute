@@ -1141,7 +1141,7 @@ Ce logiciel et les outils d’automatisation associés sont fournis gratuitement
 
 ### SLA de réponse aux incidents de sécurité
 
-Conformément à notre engagement envers une automatisation locale sûre, les vulnérabilités signalées par les canaux officiels (`security@ellmos.ai`, `security@open-bricks.org`) reçoivent un accusé de réception initial sous **48 heures** et font l’objet d’un triage formel sous **5 jours ouvrés** (voir [`SECURITY.md`](SECURITY.md)).
+Conformément à notre engagement envers une automatisation locale sûre, les vulnérabilités signalées via GitHub Private Vulnerability Reporting ou la voie de repli sans détails décrite dans [`SECURITY.md`](SECURITY.md) reçoivent, comme objectif au mieux et sans garantie contractuelle, un accusé de réception initial sous **48 heures** et un triage formel sous **5 jours ouvrés**. Aucune boîte mail de sécurité n’est surveillée.
 
 ### Contexte lisible par machine et intégration des LLM
 

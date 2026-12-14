@@ -221,8 +221,19 @@ class MetadataAndDiscoverabilityContractTests(unittest.TestCase):
         self.assertIn("48 hours", sec_text)
         self.assertIn("48 Stunden", sec_text)
         self.assertIn("https://github.com/open201miles/open-compute/security/advisories", sec_text)
-        self.assertIn("security@ellmos.ai", sec_text)
-        self.assertIn("security@open-bricks.org", sec_text)
+        self.assertIn("https://github.com/open201miles/open-compute/security/advisories/new", sec_text)
+
+        # PVR is disabled for this repository: a detail-free issue fallback replaces the dead mailboxes.
+        dead = ("@ellmos.ai", "@open-bricks.org", "@lukasgeiger.com")
+        for rel in ("SECURITY.md", "CONTRIBUTING.md", "README.md", "README_de.md", "README_es.md",
+                    "README_fr.md", "THIRD_PARTY_LICENSES.md", "THIRD_PARTY_LICENSES.txt"):
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            for domain in dead:
+                self.assertNotIn(domain, text, f"Undeliverable {domain} contact in {rel}")
+        sec_text = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
+        self.assertEqual(sec_text.count("issues/new?title=Security%20contact%20request"), 2)
+        self.assertIn("best-effort maintainer targets", sec_text)
+        self.assertIn("Best-Effort-Ziele", sec_text)
 
     def test_llms_txt_presence_and_format(self):
         llms_path = ROOT / "llms.txt"
@@ -272,8 +283,7 @@ class MetadataAndDiscoverabilityContractTests(unittest.TestCase):
 
     def test_security_policy_umbrella_contact_and_triage(self):
         sec_text = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
-        self.assertIn("security@open-bricks.org", sec_text)
-        self.assertIn("security@ellmos.ai", sec_text)
+        self.assertIn("issues/new?title=Security%20contact%20request", sec_text)
         self.assertIn("5 business days", sec_text)
         self.assertIn("5 Werktagen", sec_text)
         self.assertIn("48 hours", sec_text)
@@ -607,7 +617,7 @@ class MetadataAndDiscoverabilityContractTests(unittest.TestCase):
         self.assertIn("Zero-Copyleft", text)
         self.assertIn("Zero-Egress", text)
         self.assertIn("521 BGB", text)
-        self.assertIn("security@open-bricks.org", text)
+        self.assertIn("detail-free fallback in SECURITY.md", text)
         for i in range(1, 11):
             inv_pattern = rf"INV-[A-Z]+-{i:02d}"
             self.assertRegex(text, inv_pattern, f"Invariant number {i:02d} must be present in THIRD_PARTY_LICENSES.txt")
@@ -726,9 +736,7 @@ class MetadataAndDiscoverabilityContractTests(unittest.TestCase):
         self.assertIn(r"C:\_Local_DEV\repos\open-compute", text)
         self.assertIn("RunAsInvoker", text)
         self.assertIn("521 BGB", text)
-        self.assertIn("security@ellmos.ai", text)
-        self.assertIn("security@open-bricks.org", text)
-        self.assertIn("support@lukasgeiger.com", text)
+        self.assertIn("[SECURITY.md](SECURITY.md)", text)
         self.assertIn("T-20260920-167562623", text)
         self.assertIn("0.9.1", text)
 

@@ -22,7 +22,7 @@ All contributions must strictly adhere to our 10 core architectural and runtime 
 7. **Default Mock-Mode Egress (`INV-EGR-07`)**: The default mock loop runs offline. Configured provider backends and Cowork’s Codex worker may use external services; MCP hosts receive observation content and may pass it to their own models.
 8. **API-Key and Artifact Handling (`INV-SEC-08`)**: Provider clients accept an explicit key or SDK environment configuration. The package does not intentionally persist provider API keys; captures and action content may contain sensitive data and are not universally redacted.
 9. **Profile-Filtered Perception (`INV-SCP-09`)**: Filtered MCP calls apply the selected profile’s budgets and configured exclusions before returning results. Pixels are captured locally before configured window intersections are blanked; ordinary `capture` is unfiltered.
-10. **48h Security Response SLA (`INV-SLA-10`)**: Binding commitment to acknowledge security notices within 48 hours and deliver initial triage within 5 business days via `security@ellmos.ai`, `security@open-bricks.org`, and `support@lukasgeiger.com`.
+10. **48h Security Response Target (`INV-SLA-10`)**: Best-effort target to acknowledge security notices within 48 hours and deliver initial triage within 5 business days via GitHub Private Vulnerability Reporting or the detail-free fallback in [SECURITY.md](SECURITY.md); there is no monitored security mailbox.
 
 ### 2. Plan D Local Development Workflow
 
@@ -86,7 +86,7 @@ Alle Beiträge müssen unsere 10 verbindlichen Architektur- und Laufzeitinvarian
 7. **Egress im Mock-Standard (`INV-EGR-07`)**: Der standardmäßige Mock-Loop bleibt offline. Konfigurierte Provider und der Codex-Worker von Cowork können externe Dienste nutzen; MCP-Hosts empfangen Beobachtungsinhalte und können sie an eigene Modelle weitergeben.
 8. **API-Schlüssel und Artefakte (`INV-SEC-08`)**: Provider-Clients akzeptieren einen expliziten Schlüssel oder die SDK-Umgebungskonfiguration. Das Paket speichert Provider-API-Schlüssel nicht absichtlich; Aufnahmen und Aktionsinhalte können sensible Daten enthalten und werden nicht allgemein automatisch geschwärzt.
 9. **Profilgefilterte Wahrnehmung (`INV-SCP-09`)**: Gefilterte MCP-Aufrufe wenden Budgets und konfigurierte Ausschlüsse des gewählten Profils vor der Rückgabe an. Die Pixel werden lokal aufgenommen, bevor konfigurierte Fensterüberschneidungen ausgeblendet werden; normales `capture` bleibt ungefiltert.
-10. **48h Sicherheits-SLA (`INV-SLA-10`)**: Verbindliche Zusage zur Bestätigung von Sicherheitsmeldungen innerhalb von 48 Stunden und Erstbewertung innerhalb von 5 Werktagen via `security@ellmos.ai`, `security@open-bricks.org` und `support@lukasgeiger.com`.
+10. **48h Sicherheits-Reaktionsziel (`INV-SLA-10`)**: Best-Effort-Ziel, Sicherheitsmeldungen innerhalb von 48 Stunden zu bestätigen und innerhalb von 5 Werktagen erstzubewerten, über GitHub Private Vulnerability Reporting oder den detailfreien Ausweichweg in [SECURITY.md](SECURITY.md); es gibt kein überwachtes Sicherheitspostfach.
 
 ### 2. Plan D Lokaler Entwicklungs-Workflow
 

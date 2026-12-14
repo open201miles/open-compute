@@ -1247,7 +1247,7 @@ Diese Software und die zugehörigen Test- und Automatisierungswerkzeuge werden u
 
 ### Verbindliche Sicherheitsreaktions-SLA
 
-Schwachstellenmeldungen über die offiziellen Sicherheitskanäle (`security@ellmos.ai`, `security@open-bricks.org`) werden verbindlich innerhalb von **48 Stunden** bestätigt und innerhalb von **5 Werktagen** fachlich triagiert (siehe [`SECURITY.md`](SECURITY.md)).
+Schwachstellenmeldungen über GitHub Private Vulnerability Reporting oder den detailfreien Ausweichweg in [`SECURITY.md`](SECURITY.md) werden als Best-Effort-Ziel innerhalb von **48 Stunden** bestätigt und innerhalb von **5 Werktagen** fachlich triagiert; das ist keine vertragliche Zusage. Es gibt kein überwachtes Sicherheitspostfach.
 
 ### Maschinenlesbarer Kontext & LLM-Integration
 

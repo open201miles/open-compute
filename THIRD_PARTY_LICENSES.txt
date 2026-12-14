@@ -41,7 +41,7 @@ INV-USR-06    | Unprivileged User-Mode Non-Elevate | open_compute.cli, mcp_boots
 INV-EGR-07    | Default mock loop offline        | MockBackend + MockExecutor              | PSFL-2.0 / MIT
 INV-SEC-08    | API-key and artifact handling    | Provider clients; captures not universally redacted | MIT / Apache-2.0
 INV-SCP-09    | Selected-profile MCP filtering   | perception_filter; ordinary capture unfiltered | PSFL-2.0 / MIT
-INV-SLA-10    | Dual Security Response & Triage SLA| SECURITY.md (security@open-bricks.org) | MIT
+INV-SLA-10    | Dual Security Response & Triage SLA| SECURITY.md (private reporting / detail-free fallback) | MIT
 
 ================================================================================
 3. LICENSE INVENTORY, USER-MODE EXECUTION & NETWORK BOUNDARIES
@@ -145,4 +145,4 @@ negligence (grobe Fahrlässigkeit).
 Security Response & Triage SLA (INV-SLA-10):
 - Initial vulnerability acknowledgment: within 48 hours.
 - Triage assessment and coordination: within 5 business days.
-- Reporting contact: security@open-bricks.org / security@ellmos.ai
+- Reporting contact: GitHub Private Vulnerability Reporting or the detail-free fallback in SECURITY.md (no monitored security mailbox)
