@@ -1103,7 +1103,7 @@ Este software y las herramientas de automatización asociadas se ofrecen gratuit
 
 ### SLA de respuesta de seguridad
 
-De acuerdo con nuestro compromiso con la automatización segura y de prioridad local en código abierto, las vulnerabilidades notificadas mediante los canales canónicos (`security@ellmos.ai`, `security@open-bricks.org`) reciben un acuse de recibo inicial en un máximo de **48 horas** y un triaje formal en un máximo de **5 días laborables** (consulta [`SECURITY.md`](SECURITY.md)).
+De acuerdo con nuestro compromiso con la automatización segura y de prioridad local en código abierto, las vulnerabilidades notificadas mediante GitHub Private Vulnerability Reporting o la vía alternativa sin detalles descrita en [`SECURITY.md`](SECURITY.md) reciben, como objetivo de máximo esfuerzo y sin garantía contractual, un acuse de recibo inicial en un máximo de **48 horas** y un triaje formal en un máximo de **5 días laborables**. No hay buzón de seguridad supervisado.
 
 ### Contexto legible por máquinas e integración con LLM
 

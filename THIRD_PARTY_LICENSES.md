@@ -90,7 +90,7 @@ The following matrix maps the 10 core governance runtime invariants (`INV-MOD-01
 | **INV-EGR-07** | Default Mock-Mode Egress | `MockBackend`, `MockExecutor` | PSFL-2.0 / MIT | Default mock loop offline; configured provider/Cowork/MCP-host paths have separate egress boundaries |
 | **INV-SEC-08** | API-Key and Artifact Handling | `open_compute.backends.claude`, `openai` | MIT / Apache-2.0 | Keys not intentionally persisted by package; captures/actions may contain sensitive data |
 | **INV-SCP-09** | Selected-Profile MCP Filtering | `open_compute.perception_filter` | PSFL-2.0 / MIT | Configured exclusions blanked locally after capture in filtered output; ordinary capture unfiltered |
-| **INV-SLA-10** | Contractual Security Response & Triage SLA | `SECURITY.md` (`security@open-bricks.org`) | MIT | Binding 48h initial acknowledgment and 5-day triage commitment |
+| **INV-SLA-10** | Security Response & Triage Targets | `SECURITY.md` (private reporting / detail-free fallback) | MIT | Best-effort 48h initial acknowledgment and 5-day triage targets |
 
 ---
 
@@ -114,6 +114,6 @@ The following list describes implementation scopes, not universal guarantees est
 ## Contact & Governance
 
 For inquiries regarding licensing, supply-chain compliance, or security governance:
-- **Security & Vulnerabilities:** [security@ellmos.ai](mailto:security@ellmos.ai) | [security@open-bricks.org](mailto:security@open-bricks.org)
-- **Maintainer & Lead:** Lukas Geiger ([lukas@open-bricks.org](mailto:lukas@open-bricks.org))
+- **Security & Vulnerabilities:** [GitHub Private Vulnerability Reporting](https://github.com/open201miles/open-compute/security/advisories/new) or the detail-free fallback in [SECURITY.md](SECURITY.md); no monitored security mailbox
+- **Maintainer & Lead:** Lukas Geiger ([@lukisch](https://github.com/lukisch))
 - **Umbrella Organization:** [open-bricks](https://github.com/open-bricks)

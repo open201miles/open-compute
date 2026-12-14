@@ -17,16 +17,13 @@
 
 If you discover a security vulnerability in `open-compute`, please report it responsibly:
 
-1. **Do not open a public issue.**
+1. **Do not put vulnerability details into a public issue.**
 2. **Use GitHub Private Vulnerability Reporting (Preferred):**
-   Submit a draft advisory via [GitHub Security Advisories](https://github.com/open201miles/open-compute/security/advisories).
-3. **Direct Email Contact:**
-   Send an encrypted or detailed report to the security maintainers:
-   - `security@ellmos.ai`
-   - `security@open-bricks.org`
-   - `support@lukasgeiger.com`
-   - `lukas@open-bricks.org`
-4. **Include actionable details:**
+   Submit a draft advisory via [GitHub Security Advisories](https://github.com/open201miles/open-compute/security/advisories/new).
+3. **Fallback if the advisory link shows no reporting form** (private reporting is not enabled for this repository):
+   open a [detail-free security contact request](https://github.com/open201miles/open-compute/issues/new?title=Security%20contact%20request) that contains only the words "Security contact request" - no vulnerability details, logs, paths or data. A maintainer will then arrange a private channel.
+   There is currently no monitored security mailbox; please do not report by e-mail.
+4. **Include actionable details** (in the private advisory or channel only):
    - Detailed description of the vulnerability and reproduction steps.
    - Proof of concept (PoC) or execution trace.
    - Potential impact and affected backend / driver configurations.
@@ -36,6 +33,8 @@ If you discover a security vulnerability in `open-compute`, please report it res
 - **Initial Acknowledgment:** Within **48 hours**.
 - **Triage & Remediation Plan:** Within **5 business days**.
 - **Coordinated Disclosure:** Security patches will be merged and released prior to public disclosure.
+
+These are best-effort maintainer targets, not a contractual guarantee.
 
 ### Scope and Threat Model
 
@@ -63,16 +62,13 @@ If you discover a security vulnerability in `open-compute`, please report it res
 
 Falls Sie eine Sicherheitslücke in `open-compute` entdecken, melden Sie diese bitte verantwortungsvoll:
 
-1. **Kein öffentliches GitHub-Issue eröffnen.**
+1. **Keine Schwachstellendetails in ein öffentliches GitHub-Issue schreiben.**
 2. **GitHub Private Vulnerability Reporting nutzen (bevorzugt):**
-   Reichen Sie einen Entwurf über [GitHub Security Advisories](https://github.com/open201miles/open-compute/security/advisories) ein.
-3. **Direkter E-Mail-Kontakt:**
-   Senden Sie einen vertraulichen Bericht an das Sicherheitsteam:
-   - `security@ellmos.ai`
-   - `security@open-bricks.org`
-   - `support@lukasgeiger.com`
-   - `lukas@open-bricks.org`
-4. **Erforderliche Angaben:**
+   Reichen Sie einen Entwurf über [GitHub Security Advisories](https://github.com/open201miles/open-compute/security/advisories/new) ein.
+3. **Ausweichweg, falls der Link kein Meldeformular zeigt** (private Meldungen sind für dieses Repository nicht aktiviert):
+   eine [detailfreie Sicherheitskontakt-Anfrage](https://github.com/open201miles/open-compute/issues/new?title=Security%20contact%20request) eröffnen, die nur die Worte „Security contact request“ enthält - keine Schwachstellendetails, Logs, Pfade oder Daten. Ein Maintainer vereinbart dann einen vertraulichen Kanal.
+   Derzeit gibt es kein überwachtes Postfach für Sicherheitsmeldungen; bitte nicht per E-Mail melden.
+4. **Erforderliche Angaben** (nur im vertraulichen Advisory bzw. Kanal):
    - Detaillierte Beschreibung der Schwachstelle und Reproduktionsschritte.
    - Proof of Concept (PoC) oder Test-Trace.
    - Potenzielle Auswirkung und betroffene Backends / Treiber.
@@ -82,6 +78,8 @@ Falls Sie eine Sicherheitslücke in `open-compute` entdecken, melden Sie diese b
 - **Erstrückmeldung:** Innerhalb von **48 Stunden**.
 - **Triage & Behebungsplan:** Innerhalb von **5 Werktagen**.
 - **Koordinierte Offenlegung:** Sicherheitskorrekturen werden vor der öffentlichen Bekanntgabe bereitgestellt.
+
+Dies sind Best-Effort-Ziele der Maintainer, keine vertragliche Zusage.
 
 ### Sicherheitsmodell & Invarianten
 

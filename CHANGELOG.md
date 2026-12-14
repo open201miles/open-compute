@@ -11,6 +11,7 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Security contact fallback (2026-12-14): `SECURITY.md`, `CONTRIBUTING.md`, `README.md`, `README_de.md`, `README_es.md`, `README_fr.md` and `THIRD_PARTY_LICENSES.md`/`.txt` no longer name the retired security and maintainer mailboxes, which do not deliver. Private vulnerability reporting is not enabled for this repository, so `SECURITY.md` (EN/DE) adds a detail-free "Security contact request" issue as fallback; there is no monitored security mailbox. The 48-hour / 5-business-day times (`INV-SLA-10`) are best-effort maintainer targets, not a contractual SLA. Badges are unchanged. Contract test `test_security_contact_fallback_without_dead_mailboxes`; older changelog entries stay historical.
 - Clarify documentation scopes for MCP grace, profile-filtered capture, sensitive artifacts, default-mock egress and dependency-license inventories before adding further translations. Runtime behavior and version remain unchanged (2026-11-03).
 
 ### Fixed
