@@ -107,7 +107,7 @@ The following list describes implementation scopes, not universal guarantees est
 7. `INV-EGR-07` (Default Mock Egress): The default mock loop is offline; configured provider/Cowork/MCP-host flows are outside that boundary.
 8. `INV-SEC-08` (API-Key Handling): The package does not intentionally persist provider keys, but screenshots and action content may contain sensitive data and are not universally redacted.
 9. `INV-SCP-09` (Profile Filtering): Explicit filtered MCP calls apply selected profile budgets and exclusions; ordinary capture can return the full desktop.
-10. `INV-SLA-10` (Contractual Security SLA): 48-hour response time and 5-business-day triage commitment for all reported security vulnerabilities.
+10. `INV-SLA-10` (Targeted Security SLA): 48-hour response time and 5-business-day triage goal for all reported security vulnerabilities.
 
 ---
 

@@ -7,17 +7,13 @@
 [![Statut : production/stable v0.9.1](https://img.shields.io/badge/status-0.9.1--stable-blue)](CHANGELOG.md)
 [![Python : 3.10-3.13](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
 [![Flux de tests](https://github.com/open201miles/open-compute/actions/workflows/tests.yml/badge.svg)](https://github.com/open201miles/open-compute/actions/workflows/tests.yml)
-[![Tests réussis](https://img.shields.io/badge/tests-839%20passed%20%7C%20100%25%20green-success)](tests)
-[![Vérifié : 2026-10-03](https://img.shields.io/badge/verified-2026--10--03-blue.svg)](tests)
 [![Contributions : bienvenues](https://img.shields.io/badge/Contributing-Welcome-blue.svg)](CONTRIBUTING.md)
 [![Attribution : NOTICE](https://img.shields.io/badge/attribution-NOTICE-informational)](NOTICE)
 [![Plateformes](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-informational)](pyproject.toml)
 [![Architecture : simulation hors ligne par défaut](https://img.shields.io/badge/architecture-offline%20mock%20default-blueviolet)](SECURITY.md)
-[![SLA de sécurité : 48 h](https://img.shields.io/badge/security-48h%20SLA%20%7C%205d%20triage-green)](SECURITY.md)
 [![Style de code : ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![Prêt pour les LLM](https://img.shields.io/badge/LLM--Ready-llms.txt-blueviolet)](llms.txt)
 [![Inventaire des licences tierces](https://img.shields.io/badge/third--party-license%20inventory-informational)](THIRD_PARTY_LICENSES.md)
-[![SBOM de niveau 1 : texte brut](https://img.shields.io/badge/Level%201%20SBOM-plain%20text%20audited-informational)](THIRD_PARTY_LICENSES.txt)
 [![Écosystème : ellmos-ai](https://img.shields.io/badge/ecosystem-ellmos--ai-purple)](https://github.com/ellmos-ai)
 [![Ensemble : open-bricks](https://img.shields.io/badge/umbrella-open--bricks-blue)](https://github.com/open-bricks)
 [![Licence : MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -50,12 +46,11 @@ et le câblage mock par défaut d’`AgentLoop` fonctionne entièrement hors lig
 ---
 
 
-
 ## Navigation rapide
 
 - [✨ Points forts et philosophie de base](#highlights--core-philosophy)
 - [🎯 Personas cibles et facilité de découverte](#target-personas--discoverability)
-- [📊 Matrice comparative avec les alternatives](#comparative-matrix-vs-alternatives)
+- [Caractéristiques en bref](#comparative-matrix-vs-alternatives)
 - [🏗️ Flux d’architecture système](#system-architecture-flow)
 - [🔄 Cycle de vie de la boucle d’agent et de la sécurité](#agent-loop--safety-lifecycle)
 - [🛡️ Gouvernance et invariants d’exécution](#governance--runtime-invariants)
@@ -117,36 +112,23 @@ interface `ComputerBackend` unique :
 | `[PERSONA-03]` | **Responsables conformité sécurité, sûreté et gouvernance** | Garantir la supervision humaine, les arrêts d’urgence et une absence stricte de télémétrie lors de l’exécution d’interfaces graphiques. | Délai MCP configuré par l’opérateur (4 secondes par défaut ; 0 est autorisé) (`INV-GRC-04`), contrôle de sécurité fail-closed à 3 niveaux (`INV-SAF-05`) et mode utilisateur non élevé (`INV-USR-06`). La boucle de simulation par défaut est hors ligne ; les backends fournisseurs configurés et l’agent Codex de Cowork peuvent utiliser des fournisseurs externes, tandis que MCP renvoie le contenu à son appelant (`INV-EGR-07`). |
 | `[PERSONA-04]` | **Spécialistes de l’automatisation de bureau et d’interfaces graphiques (modernisation de la RPA)** | Moderniser des scripts RPA fragiles fondés sur les pixels (PyAutoGUI, AutoHotkey) en actions robustes, sémantiques et pilotées par LLM. | Remise à l’échelle des coordonnées indépendante du DPI, périmètre des fenêtres UIA avec budget de jetons (`perception_filter.py`) et utilitaires CLI natifs (`oc do`, `oc capture`, `oc click-name`). |
 
-### Requêtes de recherche à forte intention et découverte
-
-Pour faciliter la découverte technique rapide et l’indexation en langage naturel dans les catalogues open source, les registres de paquets et les moteurs de recherche pour développeurs :
-
-- `python computer use agent core` — Runtime léger d’agent d’utilisation de l’ordinateur, indépendant du modèle et écrit en Python pur.
-- `claude computer use alternative python` — Framework indépendant des fournisseurs prenant en charge Anthropic Claude, OpenAI CUA et les simulations hors ligne.
-- `model agnostic gui automation llm` — Boucle d’agent unique pour les modèles vision-langage pilotant des interfaces de bureau et de navigateur.
-- `normalized coordinates screen automation` — Normalisation des coordonnées (0..1) indépendante de la résolution et du DPI pour les actions IA à l’écran.
-- `safe desktop automation agent framework` — Contrôle de sécurité fail-closed avec délai configurable de 4 secondes par défaut avant action et interruption par l’opérateur.
-- `set of marks gui agent python` — Perception hybride combinant vision de capture d’écran, Set-of-Marks et arbres Windows UIAutomation.
-
 ---
 
 <a id="sec-03"></a><a id="comparative-matrix-vs-alternatives"></a><a id="vergleichsmatrix-gegenüber-alternativen"></a>
-## Matrice comparative avec les alternatives
+## Caractéristiques en bref
 
-La matrice suivante compare `open-compute` à des architectures alternatives courantes selon 10 dimensions techniques directement liées à ses invariants formels de gouvernance :
-
-| Dimension technique | Invariant de gouvernance | open-compute | Démo de référence Anthropic (Docker) | Cadres de benchmark OSWorld / Agent-S | Outils RPA classiques (PyAutoGUI / Selenium) | Scripts ad hoc / wrappers Shell |
-|---|---|---|:---:|:---:|:---:|:---:|
-| **Indépendance vis-à-vis du modèle** | `INV-MOD-01` | **Complète (Claude, OpenAI CUA, Mock, Mode A)** | API Messages de Claude uniquement | Multi-modèle via wrapper | Aucun (pas de raisonnement LLM) | Aucun (logique codée en dur) |
-| **Dépendances d’exécution** | `INV-DEP-02` | **0 (cœur en bibliothèque standard Python pure)** | Docker + Node + Python lourds | Image Docker massive (>20 GB) | Extensions C natives et pilotes lourds | Binaires dépendant du système |
-| **Normalisation des coordonnées** | `INV-CRD-03` | **Normalisation unifiée 0..1 + remise à l’échelle DPI centrale** | Coordonnées fixes en pixels (1024x768, etc.) | Pixels avec dérive de mise à l’échelle | Pixels fixes de l’écran (échec si le DPI change) | Coordonnées en pixels codées en dur |
-| **Délai de grâce avant action** | `INV-GRC-04` | **4 s par défaut + refroidissement de 120 s ; l’opérateur peut régler à 0** | Aucun (exécution immédiate) | Aucun (exécution du benchmark) | Aucun (exécution instantanée) | Aucun |
-| **Contrôle de sécurité fail-closed** | `INV-SAF-05` | **Contrôle de politique à 3 niveaux (`confirm`, `allow_all`, `read_only`)** | Avertissements consultatifs dans le prompt uniquement | Aucun (non restreint dans la VM) | Aucun (exécution à l’aveugle) | Aucun |
-| **Exécution sans élévation** | `INV-USR-06` | **RunAsInvoker strict (mode utilisateur sans élévation)** | Root dans le conteneur Docker | Root / Sudo dans la machine virtuelle | Demande souvent des privilèges administrateur | Risque d’élévation incontrôlée |
-| **Sortie réseau de la simulation par défaut** | `INV-EGR-07` | **La boucle de simulation par défaut est hors ligne ; les fournisseurs/Cowork/hôtes MCP configurés peuvent transmettre des données** | Connexion cloud obligatoire | VM connectée au réseau avec télémétrie | Exécution locale, mais sans politique de confidentialité | Dépend du script |
-| **Persistance des clés API** | `INV-SEC-08` | **Aucune persistance intentionnelle des clés API ; captures/actions peuvent contenir des données sensibles et ne sont pas systématiquement expurgées** | Variables d’environnement dans le conteneur | Fichiers de configuration avec jetons intégrés | Identifiants en clair codés en dur | Variables ou scripts en texte brut |
-| **Périmètre sémantique des fenêtres** | `INV-SCP-09` | **Filtrage selon le profil choisi ; capture ordinaire non filtrée** | Capture plein écran uniquement | Captures du bureau complet | Recherche de poignée de fenêtre ou bureau complet | Mise au premier plan naïve |
-| **Engagement de sécurité et SLA** | `INV-SLA-10` | **SLA contractuel : réponse sous 48 h et triage sous 5 jours** | Aperçu développeur au mieux des efforts | Dépôt académique (file de tickets) | Forum communautaire / offres commerciales | Aucun SLA de sécurité ou de maintenance |
+| Dimension technique | Invariant de gouvernance | open-compute |
+|---|---|---|
+| **Indépendance vis-à-vis du modèle** | `INV-MOD-01` | **Complète (Claude, OpenAI CUA, Mock, Mode A)** |
+| **Dépendances d’exécution** | `INV-DEP-02` | **0 (cœur en bibliothèque standard Python pure)** |
+| **Normalisation des coordonnées** | `INV-CRD-03` | **Normalisation unifiée 0..1 + remise à l’échelle DPI centrale** |
+| **Délai de grâce avant action** | `INV-GRC-04` | **4 s par défaut + refroidissement de 120 s ; l’opérateur peut régler à 0** |
+| **Contrôle de sécurité fail-closed** | `INV-SAF-05` | **Contrôle de politique à 3 niveaux (`confirm`, `allow_all`, `read_only`)** |
+| **Exécution sans élévation** | `INV-USR-06` | **RunAsInvoker strict (mode utilisateur sans élévation)** |
+| **Sortie réseau de la simulation par défaut** | `INV-EGR-07` | **La boucle de simulation par défaut est hors ligne ; les fournisseurs/Cowork/hôtes MCP configurés peuvent transmettre des données** |
+| **Persistance des clés API** | `INV-SEC-08` | **Aucune persistance intentionnelle des clés API ; captures/actions peuvent contenir des données sensibles et ne sont pas systématiquement expurgées** |
+| **Périmètre sémantique des fenêtres** | `INV-SCP-09` | **Filtrage selon le profil choisi ; capture ordinaire non filtrée** |
+| **Objectif de sécurité et SLA** | `INV-SLA-10` | **SLA indicatif : réponse sous 48 h et triage sous 5 jours** |
 
 ---
 
@@ -244,7 +226,7 @@ flowchart TD
 |  * Pure Python Standard Library Core Runtime -- Zero external dependencies (cpython) [INV-DEP-02]                  |
 |  * Dependency license inventory -- see listed packages; future/transitive terms are not guaranteed                |
 |  * Multi-Host Cloud-Sync & Lock Defense -- Hardened .gitignore, conflict-copy resistance, canonical lock guards   |
-|  * Binding Security Response Commitment [INV-SLA-10] -- 48h initial response SLA & 5-day triage SLA              |
+|  * Targeted Security Response Goal [INV-SLA-10] -- 48h initial response SLA & 5-day triage SLA             |
 +===================================================================================================================+
 ```
 
@@ -347,7 +329,7 @@ L’architecture applique des invariants opérationnels stricts afin d’assurer
 | `INV-EGR-07` | **Sortie réseau de la simulation par défaut** | Backend de simulation hors ligne et exécuteur local par défaut | La boucle de simulation par défaut est hors ligne ; les fournisseurs configurés et l’agent Codex de Cowork peuvent utiliser des services externes, et un hôte MCP peut transmettre le contenu renvoyé par le serveur. |
 | `INV-SEC-08` | **Persistance des clés API** | Injection de clé API dans le backend | Le paquet ne persiste pas intentionnellement les clés API ; les captures et le contenu des actions peuvent contenir des données sensibles et ne sont pas systématiquement expurgés. |
 | `INV-SCP-09` | **Perception filtrée par profil** | Filtres et lentilles visuelles du profil sélectionné | Les outils MCP filtrés appliquent les exclusions configurées au contenu renvoyé ; `capture` ordinaire n’est pas filtré et peut renvoyer le bureau complet. |
-| `INV-SLA-10` | **SLA de réponse aux incidents de sécurité** | Contact sécurité dédié et processus de gestion des vulnérabilités | Accusé de réception sous 48 heures et triage sous 5 jours ouvrés, selon l’engagement de `SECURITY.md`. |
+| `INV-SLA-10` | **SLA de réponse aux incidents de sécurité** | Contact sécurité dédié et processus de gestion des vulnérabilités | Accusé de réception sous 48 heures et triage sous 5 jours ouvrés, selon les objectifs de `SECURITY.md`. |
 
 ---
 
@@ -809,7 +791,6 @@ le ticket T-20260825-540085216, elle ne détermine plus si l’attente bloquante
 de grâce décrite ci-dessous s’applique : celle-ci est désormais inconditionnelle (voir le paragraphe suivant).
 
 
-
 <a id="sec-12"></a><a id="mandatory-pre-action-grace-window"></a><a id="verbindliches-pre-action-grace-window"></a>
 ### Délai de grâce obligatoire avant action
 
@@ -1029,7 +1010,6 @@ est configurable dans le backend
 Voir `TODO.md` pour la liste détaillée.
 
 ---
-
 
 
 <a id="usage-pattern--inline-a-vs-self-subagent-b"></a>
