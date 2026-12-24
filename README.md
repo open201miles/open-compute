@@ -7,17 +7,13 @@
 [![Status: Production/Stable v0.9.1](https://img.shields.io/badge/status-0.9.1--stable-blue)](CHANGELOG.md)
 [![Python: 3.10-3.13](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
 [![Tests Workflow](https://github.com/open201miles/open-compute/actions/workflows/tests.yml/badge.svg)](https://github.com/open201miles/open-compute/actions/workflows/tests.yml)
-[![Tests Passed](https://img.shields.io/badge/tests-839%20passed%20%7C%20100%25%20green-success)](tests)
-[![Verified: 2026-10-03](https://img.shields.io/badge/verified-2026--10--03-blue.svg)](tests)
 [![Contributing: Welcome](https://img.shields.io/badge/Contributing-Welcome-blue.svg)](CONTRIBUTING.md)
 [![Attribution: NOTICE](https://img.shields.io/badge/attribution-NOTICE-informational)](NOTICE)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-informational)](pyproject.toml)
 [![Architecture: offline mock default](https://img.shields.io/badge/architecture-offline%20mock%20default-blueviolet)](SECURITY.md)
-[![Security SLA: 48h](https://img.shields.io/badge/security-48h%20SLA%20%7C%205d%20triage-green)](SECURITY.md)
 [![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![LLM-Ready](https://img.shields.io/badge/LLM--Ready-llms.txt-blueviolet)](llms.txt)
 [![Third-Party License Inventory](https://img.shields.io/badge/third--party-license%20inventory-informational)](THIRD_PARTY_LICENSES.md)
-[![Level 1 SBOM: Plain Text](https://img.shields.io/badge/Level%201%20SBOM-plain%20text%20audited-informational)](THIRD_PARTY_LICENSES.txt)
 [![Ecosystem: ellmos-ai](https://img.shields.io/badge/ecosystem-ellmos--ai-purple)](https://github.com/ellmos-ai)
 [![Umbrella: open-bricks](https://img.shields.io/badge/umbrella-open--bricks-blue)](https://github.com/open-bricks)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -53,7 +49,7 @@ them installed, and the default `AgentLoop` mock wiring runs fully offline. This
 
 - [✨ Highlights & Core Philosophy](#highlights--core-philosophy)
 - [🎯 Target Personas & Discoverability](#target-personas--discoverability)
-- [📊 Comparative Matrix vs. Alternatives](#comparative-matrix-vs-alternatives)
+- [At a glance](#comparative-matrix-vs-alternatives)
 - [🏗️ System Architecture Flow](#system-architecture-flow)
 - [🔄 Agent Loop & Safety Lifecycle](#agent-loop--safety-lifecycle)
 - [🛡️ Governance & Runtime Invariants](#governance--runtime-invariants)
@@ -115,36 +111,23 @@ you write the loop once and swap the reasoning model freely behind one
 | `[PERSONA-03]` | **Security, Safety & Governance Compliance Officers** | Enforcing human-in-the-loop oversight, emergency aborts, and strict zero-telemetry boundaries for GUI execution. | Operator-configured MCP grace (4-second default; 0 is allowed) (`INV-GRC-04`), 3-tier fail-closed safety gate (`INV-SAF-05`), and unprivileged user mode (`INV-USR-06`). The default mock loop is offline; configured provider backends and Cowork’s Codex worker may use external providers, while MCP returns content to its caller (`INV-EGR-07`). |
 | `[PERSONA-04]` | **Desktop & GUI Automation Specialists (RPA Modernizers)** | Modernizing brittle pixel-based RPA scripts (PyAutoGUI, AutoHotkey) into robust, semantic LLM-driven actions. | DPI-invariant coordinate rescaling, token-budgeted UIA window scoping (`perception_filter.py`), and native CLI utilities (`oc do`, `oc capture`, `oc click-name`). |
 
-### High-Intent Search Queries & Discoverability
-
-To facilitate rapid technical discovery and natural language indexing across open-source catalogs, package registries, and developer search engines:
-
-- `python computer use agent core` — Lightweight model-agnostic computer-use agent runtime in pure Python.
-- `claude computer use alternative python` — Vendor-neutral framework supporting Anthropic Claude, OpenAI CUA, and offline mocks.
-- `model agnostic gui automation llm` — Single agent loop for vision-language models driving desktop and browser interfaces.
-- `normalized coordinates screen automation` — Resolution- and DPI-invariant coordinate normalization (0..1) for AI screen actions.
-- `safe desktop automation agent framework` — Fail-closed safety gate with mandatory 4-second pre-action grace window and operator abort.
-- `set of marks gui agent python` — Hybrid perception combining screenshot vision, Set-of-Marks, and Windows UIAutomation trees.
-
 ---
 
 <a id="sec-03"></a><a id="comparative-matrix-vs-alternatives"></a><a id="vergleichsmatrix-gegenüber-alternativen"></a>
-## Comparative Matrix vs. Alternatives
+## At a glance
 
-The following matrix evaluates `open-compute` against common alternative architectures across 10 technical dimensions directly tied to its formal governance invariants:
-
-| Technical Dimension | Governance Invariant | open-compute | Anthropic Reference Demo (Docker) | OSWorld / Agent-S Benchmark Frameworks | Classical RPA Tools (PyAutoGUI / Selenium) | Ad-Hoc Scripts / Shell Wrappers |
-|---|---|:---:|:---:|:---:|:---:|:---:|
-| **Model Agnosticism** | `INV-MOD-01` | **Full (Claude, OpenAI CUA, Mock, Mode A)** | Claude Messages API only | Wrapper-based multi-model | None (No LLM reasoning) | None (Hardcoded logic) |
-| **Runtime Dependencies** | `INV-DEP-02` | **0 (Pure Python Stdlib Core)** | Heavy Docker + Node + Python | Massive Docker image (>20 GB) | Heavy native C extensions & drivers | System-dependent binaries |
-| **Coordinate Normalization** | `INV-CRD-03` | **Unified Normalized 0..1 + central DPI rescaling** | Fixed pixel coordinates (1024x768 etc.) | Pixel-based with scaling drift | Fixed screen pixels (breaks on DPI change) | Hardcoded pixel coordinates |
-| **Pre-Action Grace Window** | `INV-GRC-04` | **4s default + 120s cooldown; operator can set 0** | None (Executes immediately) | None (Benchmark execution) | None (Instant execution) | None |
-| **Fail-Closed Safety Gate** | `INV-SAF-05` | **3-Tier Policy Gate (`confirm`, `allow_all`, `read_only`)** | Advisory prompt warnings only | None (Unrestricted in VM) | None (Blind execution) | None |
-| **Unprivileged Execution** | `INV-USR-06` | **Strict RunAsInvoker (Non-elevated user mode)** | Root in Docker container | Root / Sudo inside virtual machine | Often prompts for Admin elevation | Risk of uncontrolled elevation |
-| **Default Mock Egress** | `INV-EGR-07` | **Default mock loop is offline; configured providers/Cowork/MCP hosts may transmit data** | Mandatory cloud connection | Network-enabled VM with telemetry | Local execution, but no privacy policy | Script-dependent |
-| **API-Key Persistence** | `INV-SEC-08` | **No intentional API-key persistence; captures/actions may contain sensitive data and are not universally redacted** | Environment variables in container | Configuration files with embedded tokens | Hardcoded plain-text credentials | Plain text environment or scripts |
-| **Semantic Window Scoping** | `INV-SCP-09` | **Selected-profile filtering; ordinary capture is unfiltered** | Full screen capture only | Full desktop screenshots | Window handle search or full desktop | Naive window focus |
-| **Security & SLA Commitment** | `INV-SLA-10` | **Contractual 48h response & 5-day triage SLA** | Best-effort developer preview | Academic repository (issue backlog) | Community forum / commercial tiers | No security or maintenance SLA |
+| Technical Dimension | Governance Invariant | open-compute |
+|---|---|:---:|
+| **Model Agnosticism** | `INV-MOD-01` | **Full (Claude, OpenAI CUA, Mock, Mode A)** |
+| **Runtime Dependencies** | `INV-DEP-02` | **0 (Pure Python Stdlib Core)** |
+| **Coordinate Normalization** | `INV-CRD-03` | **Unified Normalized 0..1 + central DPI rescaling** |
+| **Pre-Action Grace Window** | `INV-GRC-04` | **4s default + 120s cooldown; operator can set 0** |
+| **Fail-Closed Safety Gate** | `INV-SAF-05` | **3-Tier Policy Gate (`confirm`, `allow_all`, `read_only`)** |
+| **Unprivileged Execution** | `INV-USR-06` | **Strict RunAsInvoker (Non-elevated user mode)** |
+| **Default Mock Egress** | `INV-EGR-07` | **Default mock loop is offline; configured providers/Cowork/MCP hosts may transmit data** |
+| **API-Key Persistence** | `INV-SEC-08` | **No intentional API-key persistence; captures/actions may contain sensitive data and are not universally redacted** |
+| **Semantic Window Scoping** | `INV-SCP-09` | **Selected-profile filtering; ordinary capture is unfiltered** |
+| **Security & SLA Goal** | `INV-SLA-10` | **Targeted 48h response & 5-day triage SLA** |
 
 ---
 
@@ -242,7 +225,7 @@ flowchart TD
 |  * Pure Python Standard Library Core Runtime -- Zero external dependencies (cpython) [INV-DEP-02]                  |
 |  * Dependency license inventory -- see listed packages; future/transitive terms are not guaranteed                |
 |  * Multi-Host Cloud-Sync & Lock Defense -- Hardened .gitignore, conflict-copy resistance, canonical lock guards   |
-|  * Binding Security Response Commitment [INV-SLA-10] -- 48h initial response SLA & 5-day triage SLA              |
+|  * Targeted Security Response Goal [INV-SLA-10] -- 48h initial response SLA & 5-day triage SLA             |
 +===================================================================================================================+
 ```
 
@@ -345,7 +328,7 @@ The architecture enforces strict operational invariants to guarantee security, r
 | `INV-EGR-07` | **Default Mock Egress** | Offline mock backend & local executor default | The default mock loop is offline; configured providers and Cowork’s Codex worker may use external services, and an MCP host can transmit content returned by the server. |
 | `INV-SEC-08` | **API-Key Persistence** | Backend API-key injection | The package does not intentionally persist API keys; captures and action content may contain sensitive data and are not universally redacted. |
 | `INV-SCP-09` | **Profile-Filtered Perception** | Selected-profile filters and visual lenses | Filtered MCP tools apply configured exclusions to returned content; ordinary `capture` is unfiltered and can return the full desktop. |
-| `INV-SLA-10` | **Security Response SLA** | Dedicated security contact & vulnerability process | 48-hour response acknowledgment and 5 business days triage guarantee via `SECURITY.md`. |
+| `INV-SLA-10` | **Security Response SLA** | Dedicated security contact & vulnerability process | 48-hour response acknowledgment and 5 business days triage goal via `SECURITY.md`. |
 
 ---
 
