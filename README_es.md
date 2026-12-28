@@ -722,7 +722,8 @@ Sus resultados incluyen `match_type`, `score` y alternativas;
 `exact=true` está disponible para operaciones destructivas o externas. Ambos requieren un
 descriptor o token de ventana emitido. Las coordenadas sin semántica
 mediante `do` son el último recurso. Llama a `list_windows` y conserva el descriptor completo de ventana
-o `window_token`; después llama a `capture`/`tree` y conserva el
+o `window_token` (en una ventana de terminal el descriptor también nombra la pestaña: sin `tab_id` ni
+`window_token` se rechaza con `window_token_unknown`); después llama a `capture`/`tree` y conserva el
 `observation_id` devuelto (`capture` también lo denomina `screenshot_id`). Pasa ambos como
 `expected_window` y `observation_id` a una única acción por coordenadas. El ID
 solo se puede usar una vez: si se reutiliza, cambia la captura/árbol, se desplaza el fotograma o el foco, o

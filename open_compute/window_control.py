@@ -13,15 +13,33 @@ from typing import Any, Callable, Iterable, Protocol
 _INVISIBLE_TITLE_CHARS = re.compile(
     r"[\u00ad\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]"
 )
+# Terminal programs animate one braille glyph (U+2800..U+28FF) in front of the tab title.
+LEADING_SPINNER = re.compile(r"^\s*[\u2800-\u28ff]\s+(?=\S)")
 
 
 def normalize_window_title(title: str) -> str:
-    """Drop invisible format characters, collapse whitespace runs, strip.
+    """Drop invisible format characters and a leading spinner, collapse whitespace runs, strip.
 
     Shared by every ``--window`` substring match so a title that carries a
-    zero-width character or bidi marker still matches the plain text the operator types.
+    zero-width character or bidi marker still matches the plain text the operator types,
+    and a title read a moment ago still matches after the spinner has moved on.
     """
-    return re.sub(r"\s+", " ", _INVISIBLE_TITLE_CHARS.sub("", title or "")).strip()
+    visible = _INVISIBLE_TITLE_CHARS.sub("", title or "")
+    return re.sub(r"\s+", " ", LEADING_SPINNER.sub("", visible)).strip()
+
+
+def window_title_matches(query: str, title: str) -> bool:
+    """Whether ``title`` contains ``query``, ignoring case.
+
+    A query that starts with a spinner was copied from a listed window, so it is a whole
+    title: once that window is gone, a longer title must not take its place.
+    ``lower`` and not ``casefold``: the latter would take "Masse" for "Maße".
+    """
+    wanted = normalize_window_title(query).lower()
+    found = normalize_window_title(title).lower()
+    if LEADING_SPINNER.match(_INVISIBLE_TITLE_CHARS.sub("", query or "")):
+        return wanted == found
+    return wanted in found
 
 
 class WindowNotFoundError(LookupError):
@@ -60,13 +78,12 @@ def resolve_window(
     elif pid is not None:
         matches = [item for item in items if int(item.get("pid", -1)) == pid]
     else:
-        query = normalize_window_title(title or "").casefold()
-        if not query:
+        if not normalize_window_title(title or ""):
             raise ValueError("title must not be empty")
         matches = [
             item
             for item in items
-            if query in normalize_window_title(str(item.get("title", ""))).casefold()
+            if window_title_matches(title or "", str(item.get("title", "")))
         ]
     if not matches:
         raise WindowNotFoundError("No window matches the supplied selector")

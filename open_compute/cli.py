@@ -111,7 +111,7 @@ from .preclick import (
     expected_identity_for_window,
     window_identity_from_hwnd,
 )
-from .window_control import Win32WindowAdapter, WindowAmbiguousError, normalize_window_title
+from .window_control import Win32WindowAdapter, WindowAmbiguousError, window_title_matches
 
 
 # ---------------------------------------------------------------------------
@@ -400,7 +400,6 @@ def _find_window_hwnd(substr: str) -> int | None:
     import ctypes
 
     user32 = ctypes.windll.user32
-    q_norm = normalize_window_title(substr).lower()
     found: list[dict[str, Any]] = []
 
     _EnumCB = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_int, ctypes.c_int)
@@ -412,8 +411,7 @@ def _find_window_hwnd(substr: str) -> int | None:
         buf = ctypes.create_unicode_buffer(length + 1)
         user32.GetWindowTextW(hwnd, buf, length + 1)
         title_raw = buf.value
-        title_norm = normalize_window_title(title_raw).lower()
-        if q_norm in title_norm:
+        if window_title_matches(substr, title_raw):
             found.append({"hwnd": hwnd, "title": title_raw})
         return True
 
@@ -506,7 +504,7 @@ def _should_activate(current_title: str, target: str, always: bool) -> bool:
     """
     if always:
         return True
-    return normalize_window_title(target).lower() not in normalize_window_title(current_title).lower()
+    return not window_title_matches(target, current_title)
 
 
 # ---------------------------------------------------------------------------

@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Iterable, Mapping
 
 from . import window_tabs
+from .window_control import LEADING_SPINNER
 
 
 class InteractionContractError(RuntimeError):
@@ -43,10 +44,6 @@ class InteractionContractError(RuntimeError):
         }
 
 
-# Terminal programs animate one braille glyph (U+2800..U+28FF) in front of the tab title.
-_LEADING_SPINNER = re.compile(r"^\s*[\u2800-\u28ff]\s+(?=\S)")
-
-
 def normalize_window_title(title: str) -> str:
     """Return the title form used for identity comparison.
 
@@ -54,7 +51,7 @@ def normalize_window_title(title: str) -> str:
     text and a title that consists of nothing else are kept.
     """
 
-    return _fold_title(_LEADING_SPINNER.sub("", title))
+    return _fold_title(LEADING_SPINNER.sub("", title))
 
 
 def _fold_title(title: str) -> str:
@@ -108,7 +105,7 @@ def _tab_unknown(identity: Mapping[str, Any]) -> bool:
         "tab_id" not in identity
         and window_tabs.is_tabbed(identity["hwnd"])
         and (
-            _LEADING_SPINNER.match(identity["title"]) is not None
+            LEADING_SPINNER.match(identity["title"]) is not None
             or window_tabs.selected_tab(identity["hwnd"]) is not None
         )
     )
