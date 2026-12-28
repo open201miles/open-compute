@@ -74,20 +74,34 @@ def test_matching_identity_allows_exactly_one_backend_call() -> None:
     assert probe.points == [(-960, 540)]
 
 
-def test_running_terminal_spinner_does_not_block_the_click() -> None:
+@pytest.mark.parametrize("single_tab", [True, False])
+def test_running_terminal_spinner_blocks_the_click_only_if_ambiguous(
+    monkeypatch, single_tab
+) -> None:
+    monkeypatch.setattr(
+        "open_compute.interaction.is_only_tab_with_title", lambda *_args: single_tab
+    )
     executor = _Executor()
     expected = {**EXPECTED, "title": "\u280b Target - Editor"}
     actual = {**EXPECTED, "title": "\u2819 Target - Editor"}
 
-    execute_with_preclick(
-        executor,
-        _click(),
-        expected_window=expected,
-        coordinate_frame=FRAME,
-        probe=_Probe(actual),
-    )
+    def click() -> None:
+        execute_with_preclick(
+            executor,
+            _click(),
+            expected_window=expected,
+            coordinate_frame=FRAME,
+            probe=_Probe(actual),
+        )
 
-    assert len(executor.executed) == 1
+    if single_tab:
+        click()
+        assert len(executor.executed) == 1
+    else:
+        with pytest.raises(PreClickVerificationError) as caught:
+            click()
+        assert caught.value.code == "window_identity_mismatch"
+        assert executor.executed == []
 
 
 def test_mismatch_is_structured_and_backend_is_never_called() -> None:

@@ -15,7 +15,7 @@ from dataclasses import dataclass, replace
 from typing import Any, Mapping, Protocol
 
 from .actions import Action, ActionType
-from .interaction import normalize_window_title
+from .interaction import titles_match
 
 
 GA_ROOT = 2
@@ -379,6 +379,5 @@ def _identities_match(expected: Mapping[str, Any], actual: Mapping[str, Any]) ->
     return (
         int(expected["hwnd"]) == int(actual["hwnd"])
         and int(expected["pid"]) == int(actual["pid"])
-        and normalize_window_title(str(expected["title"]))
-        == normalize_window_title(str(actual["title"]))
+        and titles_match(int(actual["hwnd"]), str(expected["title"]), str(actual["title"]))
     )
