@@ -61,14 +61,26 @@ def _fold_title(title: str) -> str:
     return re.sub(r"\s+", " ", title).strip().casefold()
 
 
+def comparable_title(window: Mapping[str, Any]) -> str:
+    """Title for change reports: only terminals animate a spinner in front of it."""
+
+    title = str(window["title"])
+    if window_tabs.is_terminal(int(window["hwnd"])):
+        return normalize_window_title(title)
+    return _fold_title(title)
+
+
 def _selected_tab_id(hwnd: int, title: str) -> str | None:
     tab = window_tabs.selected_tab(hwnd)
     if tab is None:
         return None
-    tab_id, tab_title = tab
-    if tab_title is not None and normalize_window_title(tab_title) != normalize_window_title(title):
+    tab_id, tab_title, other_titles = tab
+    wanted = normalize_window_title(title)
+    if tab_title is None or normalize_window_title(tab_title) == wanted:
+        return tab_id
+    if wanted in map(normalize_window_title, other_titles):
         return None  # the tab was switched after the window title was read
-    return tab_id
+    return tab_id  # the window title does not follow the tabs (a terminal setting)
 
 
 def bind_tab(window: Mapping[str, Any]) -> dict[str, Any]:
@@ -86,15 +98,19 @@ def bind_tab(window: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _tab_unknown(identity: Mapping[str, Any]) -> bool:
-    """True for a spinner title in a tabbed terminal without a proven tab.
+    """True for a tabbed terminal whose title does not stand in for the tab.
 
-    Such a title identifies no tab: every tab shows the same few glyphs.
+    A spinner title identifies no tab: every tab shows the same few glyphs.
+    Where tabs can be read, listing the window again binds it properly.
     """
 
     return (
         "tab_id" not in identity
-        and _LEADING_SPINNER.match(identity["title"]) is not None
         and window_tabs.is_tabbed(identity["hwnd"])
+        and (
+            _LEADING_SPINNER.match(identity["title"]) is not None
+            or window_tabs.selected_tab(identity["hwnd"]) is not None
+        )
     )
 
 

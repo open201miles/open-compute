@@ -55,10 +55,20 @@ def is_tabbed(hwnd: int) -> bool:
         return False
 
 
-def selected_tab(hwnd: int) -> tuple[str, str | None] | None:
-    """Return id and title of the selected tab, ``None`` if it cannot be proven.
+def is_terminal(hwnd: int) -> bool:
+    """Return whether the window belongs to a known terminal."""
 
-    A classic console window has no tabs; it counts as one tab without a title.
+    try:
+        return sys.platform == "win32" and _window_class(hwnd) in (_TABBED_CLASS, _TABLESS_CLASS)
+    except Exception:  # noqa: BLE001 - see is_tabbed
+        return False
+
+
+def selected_tab(hwnd: int) -> tuple[str, str | None, list[str]] | None:
+    """Return id and title of the selected tab and the titles of the others.
+
+    ``None`` if no tab can be proven. A classic console window has no tabs; it
+    counts as one tab without a title.
     """
 
     if sys.platform != "win32":
@@ -66,10 +76,13 @@ def selected_tab(hwnd: int) -> tuple[str, str | None] | None:
     try:
         window_class = _window_class(hwnd)
         if window_class == _TABLESS_CLASS:
-            return "console", None
+            return "console", None, []
         if window_class != _TABBED_CLASS:
             return None
-        selected = [(tab_id, title) for tab_id, title, active in _tabs(hwnd) if active]
+        tabs = _tabs(hwnd)
     except Exception:  # noqa: BLE001 - fail closed, also without the uia extra
         return None
-    return selected[0] if len(selected) == 1 and selected[0][0] else None
+    selected = [(tab_id, title) for tab_id, title, active in tabs if active]
+    if len(selected) != 1 or not selected[0][0]:
+        return None
+    return *selected[0], [title for _tab_id, title, active in tabs if not active]

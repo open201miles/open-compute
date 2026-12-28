@@ -63,8 +63,8 @@ from .interaction import (
     InteractionContractError,
     ObservationRegistry,
     bind_tab,
+    comparable_title,
     describe_window,
-    normalize_window_title,
     resolve_window_reference,
     same_window,
 )
@@ -304,7 +304,7 @@ def _window_changes(
     expected: dict[str, Any] | None,
 ) -> dict[str, Any]:
     def key(window: dict[str, Any]) -> tuple[int, int, str]:
-        return window["hwnd"], window["pid"], normalize_window_title(window["title"])
+        return window["hwnd"], window["pid"], comparable_title(window)
 
     previous = {key(window) for window in before}
     new_windows = [window for window in after if key(window) not in previous]

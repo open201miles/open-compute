@@ -166,6 +166,28 @@ def test_other_tab_with_the_same_title_is_rejected(
         assert caught.value.code == "window_identity_changed"
 
 
+@pytest.mark.parametrize("working", [False, True])
+def test_window_title_that_does_not_follow_the_tabs(entry, terminal, monkeypatch, working) -> None:
+    if not working:
+        terminal.working.clear()
+    window = terminal.window()
+    monkeypatch.setattr(local, "list_windows", lambda *_a, **_k: [{**window, "title": "Terminal"}])
+    bound = entry.list()
+    assert entry.check(bound)["tab_id"] == "1"
+    terminal.active = "3"
+    with pytest.raises(InteractionContractError) as caught:
+        entry.check(bound)
+    assert caught.value.code == "window_identity_changed"
+
+
+def test_fixed_window_title_that_names_another_tab_is_refused(entry, terminal, monkeypatch) -> None:
+    window = terminal.window()
+    monkeypatch.setattr(local, "list_windows", lambda *_a, **_k: [{**window, "title": "other"}])
+    with pytest.raises(InteractionContractError) as caught:
+        entry.check(entry.list())
+    assert caught.value.code == "window_tab_unknown"
+
+
 def test_token_supplies_the_tab_to_a_shortened_descriptor(entry, terminal) -> None:
     bound = entry.list()
     short = {key: bound[key] for key in ("hwnd", "pid", "title", "window_token")}
@@ -266,6 +288,14 @@ def test_spinner_does_not_look_like_a_new_window(terminal) -> None:
     before = mcp_server._current_windows()
     after = mcp_server._current_windows(issue_tokens=True)
     assert mcp_server._window_changes(before, after, None)["new_windows"] == []
+
+
+@needs_mcp
+def test_leading_glyph_outside_of_terminals_is_a_change(terminal) -> None:
+    terminal.window_class = "Chrome_WidgetWin_1"
+    before = {"hwnd": 42, "pid": 7, "title": SPINNER[0] + " Document"}
+    after = {**before, "title": "Document"}
+    assert mcp_server._window_changes([before], [after], None)["new_windows"] == [after]
 
 
 @needs_mcp
