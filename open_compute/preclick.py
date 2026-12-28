@@ -10,12 +10,12 @@ from __future__ import annotations
 
 import ctypes
 import ctypes.wintypes
-import re
 import sys
 from dataclasses import dataclass, replace
 from typing import Any, Mapping, Protocol
 
 from .actions import Action, ActionType
+from .interaction import bind_tab, same_window
 
 
 GA_ROOT = 2
@@ -131,8 +131,10 @@ def window_identity_from_hwnd(hwnd: int, *, user32: Any | None = None) -> dict[s
         buf = ctypes.create_unicode_buffer(length + 1)
         if api.GetWindowTextW(root, buf, length + 1) <= 0:
             raise OSError("GetWindowTextW failed")
-        return _validated_identity(
-            {"hwnd": root, "pid": int(process_id.value), "title": buf.value}
+        return bind_tab(
+            _validated_identity(
+                {"hwnd": root, "pid": int(process_id.value), "title": buf.value}
+            )
         )
     except PreClickVerificationError:
         raise
@@ -159,7 +161,7 @@ def expected_identity_for_window(window: str | None) -> dict[str, Any]:
                     "exactly one foreground top-level window is required"
                 )
             resolved = foreground[0]
-        return _validated_identity(resolved)
+        return bind_tab(_validated_identity(resolved))
     except (ValueError, WindowNotFoundError, WindowAmbiguousError) as exc:
         raise PreClickVerificationError(
             "expected_window_unresolvable",
@@ -248,7 +250,7 @@ def execute_with_preclick(
                 actual_window=dict(actual),
                 point_px=point,
             ) from exc
-        if not _identities_match(expected, actual_valid):
+        if not same_window(expected, actual_valid):
             raise PreClickVerificationError(
                 "window_identity_mismatch",
                 "top-level window under the target point does not match expected_window",
@@ -298,7 +300,10 @@ def _validated_identity(value: Mapping[str, Any]) -> dict[str, Any]:
             "expected_window_invalid",
             "expected_window hwnd/pid must be positive and title must be non-empty",
         )
-    return {"hwnd": hwnd, "pid": pid, "title": title}
+    identity = {"hwnd": hwnd, "pid": pid, "title": title}
+    if value.get("tab_id"):
+        identity["tab_id"] = str(value["tab_id"])
+    return identity
 
 
 def _validated_frame(value: Mapping[str, Any]) -> dict[str, int]:
@@ -373,16 +378,3 @@ def _destination_norm(
         (px - frame["left"]) / max(1, frame["width"] - 1),
         (py - frame["top"]) / max(1, frame["height"] - 1),
     )
-
-
-def _identities_match(expected: Mapping[str, Any], actual: Mapping[str, Any]) -> bool:
-    return (
-        int(expected["hwnd"]) == int(actual["hwnd"])
-        and int(expected["pid"]) == int(actual["pid"])
-        and _normalize_title(str(expected["title"]))
-        == _normalize_title(str(actual["title"]))
-    )
-
-
-def _normalize_title(title: str) -> str:
-    return re.sub(r"\s+", " ", title).strip().casefold()

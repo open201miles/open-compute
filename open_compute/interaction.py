@@ -21,6 +21,8 @@ import uuid
 from dataclasses import dataclass
 from typing import Any, Callable, Iterable, Mapping
 
+from . import window_tabs
+
 
 class InteractionContractError(RuntimeError):
     """Structured fail-closed interaction error."""
@@ -41,8 +43,75 @@ class InteractionContractError(RuntimeError):
         }
 
 
-def _normalize_title(title: str) -> str:
+# Terminal programs animate one braille glyph (U+2800..U+28FF) in front of the tab title.
+_LEADING_SPINNER = re.compile(r"^\s*[\u2800-\u28ff]\s+(?=\S)")
+
+
+def normalize_window_title(title: str) -> str:
+    """Return the title form used for identity comparison.
+
+    Only a single leading spinner glyph followed by a space is ignored. Braille
+    text and a title that consists of nothing else are kept.
+    """
+
+    return _fold_title(_LEADING_SPINNER.sub("", title))
+
+
+def _fold_title(title: str) -> str:
     return re.sub(r"\s+", " ", title).strip().casefold()
+
+
+def comparable_title(window: Mapping[str, Any]) -> str:
+    """Title for change reports: only terminals animate a spinner in front of it."""
+
+    title = str(window["title"])
+    if window_tabs.is_terminal(int(window["hwnd"])):
+        return normalize_window_title(title)
+    return _fold_title(title)
+
+
+def _selected_tab_id(hwnd: int, title: str) -> str | None:
+    tab = window_tabs.selected_tab(hwnd)
+    if tab is None:
+        return None
+    tab_id, tab_title, other_titles = tab
+    wanted = normalize_window_title(title)
+    if tab_title is None or normalize_window_title(tab_title) == wanted:
+        return tab_id
+    if wanted in map(normalize_window_title, other_titles):
+        return None  # the tab was switched after the window title was read
+    return tab_id  # the window title does not follow the tabs (a terminal setting)
+
+
+def bind_tab(window: Mapping[str, Any]) -> dict[str, Any]:
+    """Add ``tab_id`` to a terminal window, also before a spinner starts.
+
+    Without a provable tab the window stays bound to its literal title.
+    """
+
+    result = dict(window)
+    identity = _window_identity(result)
+    tab_id = _selected_tab_id(identity["hwnd"], identity["title"])
+    if tab_id is not None:
+        result["tab_id"] = tab_id
+    return result
+
+
+def _tab_unknown(identity: Mapping[str, Any]) -> bool:
+    """True for a tabbed terminal whose title does not stand in for the tab.
+
+    A spinner title identifies no tab: every tab shows the same few glyphs.
+    Where tabs can be read, listing the window again binds it properly.
+    """
+
+    return (
+        "tab_id" not in identity
+        and window_tabs.is_tabbed(identity["hwnd"])
+        and (
+            _LEADING_SPINNER.match(identity["title"]) is not None
+            or window_tabs.selected_tab(identity["hwnd"]) is not None
+        )
+    )
 
 
 def _window_identity(value: Mapping[str, Any]) -> dict[str, Any]:
@@ -60,27 +129,42 @@ def _window_identity(value: Mapping[str, Any]) -> dict[str, Any]:
             "window_identity_invalid",
             "window identity requires positive window_id/hwnd, process_id/pid, and title",
         )
-    return {"hwnd": window_id, "pid": process_id, "title": title}
+    identity = {"hwnd": window_id, "pid": process_id, "title": title}
+    if value.get("tab_id"):
+        identity["tab_id"] = str(value["tab_id"])
+    return identity
 
 
-def _same_window(left: Mapping[str, Any], right: Mapping[str, Any]) -> bool:
+def same_window(left: Mapping[str, Any], right: Mapping[str, Any]) -> bool:
+    """Compare handle, process and title, or the tab if one side is bound to it.
+
+    A side without ``tab_id`` is a live window: its selected tab is read now.
+    """
+
     a = _window_identity(left)
     b = _window_identity(right)
-    return (
-        a["hwnd"] == b["hwnd"]
-        and a["pid"] == b["pid"]
-        and _normalize_title(a["title"]) == _normalize_title(b["title"])
-    )
+    if a["hwnd"] != b["hwnd"] or a["pid"] != b["pid"]:
+        return False
+    if "tab_id" not in a and "tab_id" not in b:
+        return _fold_title(a["title"]) == _fold_title(b["title"]) and not _tab_unknown(a)
+    if normalize_window_title(a["title"]) != normalize_window_title(b["title"]):
+        return False
+    tabs = [
+        side.get("tab_id") or _selected_tab_id(side["hwnd"], side["title"])
+        for side in (a, b)
+    ]
+    return tabs[0] is not None and tabs[0] == tabs[1]
 
 
 def describe_window(value: Mapping[str, Any]) -> dict[str, Any]:
     """Return a compatibility-preserving descriptor with a stable token."""
 
     identity = _window_identity(value)
-    material = (
-        f"{identity['hwnd']}\0{identity['pid']}\0"
-        f"{_normalize_title(identity['title'])}"
-    ).encode("utf-8")
+    if "tab_id" in identity:
+        name = f"{normalize_window_title(identity['title'])}\0{identity['tab_id']}"
+    else:
+        name = _fold_title(identity["title"])
+    material = f"{identity['hwnd']}\0{identity['pid']}\0{name}".encode("utf-8")
     token = "win_1_" + hashlib.sha256(material).hexdigest()[:24]
     result = dict(value)
     result.update(
@@ -136,6 +220,9 @@ def resolve_window_reference(
             "expected_window must be a window descriptor or window_token string",
         )
 
+    issued = token_map.get(provided_token or "")
+    if issued is not None and issued.get("tab_id") and not expected_raw.get("tab_id"):
+        expected_raw = {**expected_raw, "tab_id": issued["tab_id"]}
     expected = describe_window(expected_raw)
     if provided_token is not None and provided_token != expected["window_token"]:
         raise InteractionContractError(
@@ -151,7 +238,14 @@ def resolve_window_reference(
             "window descriptor/token was not issued by this server process; call list_windows again",
             window_token=expected["window_token"],
         )
-    if not _same_window(expected, issued):
+    if _tab_unknown(_window_identity(expected)):
+        raise InteractionContractError(
+            "window_tab_unknown",
+            "the terminal tab could not be identified when the window was listed; "
+            "call list_windows again (Windows Terminal needs the uia extra)",
+            expected_window=expected,
+        )
+    if not same_window(expected, issued):
         raise InteractionContractError(
             "window_token_mismatch",
             "window descriptor does not match the server-issued token identity",
@@ -159,8 +253,10 @@ def resolve_window_reference(
             issued_window=describe_window(issued),
         )
     live = [describe_window(window) for window in current_windows]
-    exact = [window for window in live if _same_window(expected, window)]
+    exact = [window for window in live if same_window(expected, window)]
     if len(exact) == 1:
+        if "tab_id" in expected:  # keep the binding for the checks that follow
+            return describe_window({**exact[0], "tab_id": expected["tab_id"]})
         return exact[0]
     same_handle = [window for window in live if window["hwnd"] == expected["hwnd"]]
     if same_handle:
@@ -286,7 +382,7 @@ class ObservationRegistry:
                 actual_sha256=current_signature,
             )
         if record.get("window") is not None and window is not None:
-            if not _same_window(record["window"], window):
+            if not same_window(record["window"], window):
                 record["consumed"] = True
                 raise InteractionContractError(
                     "observation_window_changed",
@@ -481,7 +577,7 @@ def send_text_verified(
                 reason=f"could not verify target focus: {type(exc).__name__}: {exc}",
             )
         last_focus = actual
-        if expected is not None and not _same_window(expected, actual):
+        if expected is not None and not same_window(expected, actual):
             return _result(
                 status="partial" if sent else "rejected",
                 code="foreground_window_mismatch",

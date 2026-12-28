@@ -8,8 +8,8 @@ import time
 from typing import Any
 
 from .actions import Action, ActionType
-from .interaction import (InteractionContractError, ObservationRegistry, describe_window,
-                          resolve_window_reference)
+from .interaction import (InteractionContractError, ObservationRegistry, bind_tab, describe_window,
+                          resolve_window_reference, same_window)
 from .perception_filter import filter_uia_elements, resolve_filter_profile
 from .preclick import (Win32WindowProbe, coordinate_frame_from_executor, execute_with_preclick)
 from .cowork import digest
@@ -43,7 +43,7 @@ class DesktopBackend:
         _set_dpi_awareness()
         result = []
         for raw in list_windows():
-            w = describe_window(raw)
+            w = describe_window(bind_tab(raw))
             if any(x.casefold() in w["title"].casefold()
                    for x in (*self.profile.exclude_window_title_contains, "open-compute Cowork")):
                 continue
@@ -180,7 +180,7 @@ class DesktopBackend:
                     point = (round(frame["left"] + action.x * frame["width"]),
                              round(frame["top"] + action.y * frame["height"]))
                     actual = Win32WindowProbe().window_at_point(*point)
-                    if not actual or describe_window(actual)["window_token"] != target["window_token"]:
+                    if not actual or not same_window(live, actual):
                         raise PermissionError("target point is covered by another window")
                 if cancel.is_set():
                     raise PermissionError("human input or stop before dispatch")
@@ -245,7 +245,7 @@ class DesktopBackend:
                 image = Image.frombytes("RGB", shot.size, shot.rgb)
             draw = ImageDraw.Draw(image)
             for w in list_windows():
-                if w["window_token"] == target["window_token"]:
+                if w["hwnd"] == live["hwnd"]:
                     break  # Z-order: only foreign windows above the target obscure it.
                 r = w["rect"]
                 draw.rectangle((r["left"] - left, r["top"] - top,
