@@ -59,7 +59,7 @@ import time
 from typing import Any
 
 from ..interaction import InteractionContractError, select_target
-from ..window_control import normalize_window_title
+from ..window_control import normalize_window_title, window_title_matches
 from .base import FeedObservation, Target
 
 # ---------------------------------------------------------------------------
@@ -501,7 +501,7 @@ def _get_root(window: str | None):
         while child is not None:
             try:
                 title_norm = _normalize_window_name(child.Name or "").lower()
-                if q_norm in title_norm:
+                if window_title_matches(window, child.Name or ""):
                     matches.append((title_norm, child))
             except Exception:  # noqa: BLE001
                 pass

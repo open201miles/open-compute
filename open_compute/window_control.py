@@ -28,6 +28,19 @@ def normalize_window_title(title: str) -> str:
     return re.sub(r"\s+", " ", LEADING_SPINNER.sub("", visible)).strip()
 
 
+def window_title_matches(query: str, title: str) -> bool:
+    """Whether ``title`` contains ``query``, ignoring case.
+
+    A query that starts with a spinner was copied from a listed window, so it is a whole
+    title: once that window is gone, a longer title must not take its place.
+    """
+    wanted = normalize_window_title(query).casefold()
+    found = normalize_window_title(title).casefold()
+    if LEADING_SPINNER.match(_INVISIBLE_TITLE_CHARS.sub("", query or "")):
+        return wanted == found
+    return wanted in found
+
+
 class WindowNotFoundError(LookupError):
     pass
 
@@ -64,13 +77,12 @@ def resolve_window(
     elif pid is not None:
         matches = [item for item in items if int(item.get("pid", -1)) == pid]
     else:
-        query = normalize_window_title(title or "").casefold()
-        if not query:
+        if not normalize_window_title(title or ""):
             raise ValueError("title must not be empty")
         matches = [
             item
             for item in items
-            if query in normalize_window_title(str(item.get("title", ""))).casefold()
+            if window_title_matches(title or "", str(item.get("title", "")))
         ]
     if not matches:
         raise WindowNotFoundError("No window matches the supplied selector")

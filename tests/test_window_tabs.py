@@ -277,6 +277,29 @@ def test_other_windows_are_not_searched_for_tabs(terminal, monkeypatch) -> None:
     assert not same_window(window, {**window, "title": "Editor 2"})
 
 
+def test_title_copied_with_its_spinner_must_match_as_a_whole() -> None:
+    def pick(title, *listed):
+        windows = [{"hwnd": index, "title": item} for index, item in enumerate(listed)]
+        return window_control.resolve_window(windows, title=title)["hwnd"]
+
+    assert pick("\u280b Demo repo", "Demo repo - Editor", "\u2819 Demo repo") == 1
+    assert pick("\u200b\u280b Demo repo", "Demo repo - Editor", "Demo repo") == 1
+    assert pick("Demo repo", "\u2819 Demo repo - Editor") == 0
+    with pytest.raises(window_control.WindowNotFoundError):
+        pick("\u280b Demo repo", "Demo repo - Editor", "\u2819 Demo repo - Editor")
+
+
+@needs_mcp
+def test_mcp_does_not_swap_a_listed_spinner_window_for_a_longer_title(monkeypatch) -> None:
+    from open_compute import mcp_server
+    from open_compute.interaction import InteractionContractError
+
+    monkeypatch.setattr(mcp_server, "_current_windows", lambda **_: [{"hwnd": 1, "title": "Demo repo - Editor"}])
+    with pytest.raises(InteractionContractError, match="no top-level window"):
+        mcp_server._select_window("\u280b Demo repo")
+    assert mcp_server._select_window("Demo repo")["hwnd"] == 1
+
+
 def test_only_a_single_leading_glyph_counts_as_spinner() -> None:
     assert normalize_window_title("\u280b  Codex - Repo") == "codex - repo"
     assert window_control.normalize_window_title("\u200b\u280b  Codex - Repo") == "Codex - Repo"

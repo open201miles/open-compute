@@ -148,6 +148,12 @@ class TestGetRootNamedWindow:
         with patch.object(uia_mod, "_get_uia", return_value=mock_uia):
             assert uia_mod._get_root(listed) is ctrls[0]
 
+    def test_longer_title_does_not_replace_a_listed_spinner_window(self):
+        import open_compute.feeds.uia_windows as uia_mod
+        mock_uia, _, _ = self._mock_uia_with_children([{"name": "Demo repo - Editor"}])
+        with patch.object(uia_mod, "_get_uia", return_value=mock_uia), pytest.raises(RuntimeError):
+            uia_mod._get_root("\u280b Demo repo")
+
     def test_spinner_does_not_choose_between_two_windows_of_the_same_title(self):
         """The bound window may be the one whose spinner has just started."""
         import open_compute.feeds.uia_windows as uia_mod

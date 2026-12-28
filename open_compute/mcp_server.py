@@ -85,7 +85,7 @@ from .perception_filter import (
     validate_profiled_actions,
 )
 from .safety import Decision, SafetyPolicy
-from .window_control import normalize_window_title
+from .window_control import normalize_window_title, window_title_matches
 
 _LANG = mcp_i18n.current_language()
 _OBSERVATION_BOUND_ACTIONS = WINDOW_GUARDED_ACTIONS | {
@@ -230,7 +230,7 @@ def _select_window(window: str | None) -> dict[str, Any]:
     ]
     candidates = exact or [
         item for item in windows
-        if query in normalize_window_title(str(item["title"])).casefold()
+        if window_title_matches(window, str(item["title"]))
     ]
     if not candidates:
         raise InteractionContractError(
