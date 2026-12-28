@@ -33,9 +33,10 @@ def window_title_matches(query: str, title: str) -> bool:
 
     A query that starts with a spinner was copied from a listed window, so it is a whole
     title: once that window is gone, a longer title must not take its place.
+    ``lower`` and not ``casefold``: the latter would take "Masse" for "Maße".
     """
-    wanted = normalize_window_title(query).casefold()
-    found = normalize_window_title(title).casefold()
+    wanted = normalize_window_title(query).lower()
+    found = normalize_window_title(title).lower()
     if LEADING_SPINNER.match(_INVISIBLE_TITLE_CHARS.sub("", query or "")):
         return wanted == found
     return wanted in found

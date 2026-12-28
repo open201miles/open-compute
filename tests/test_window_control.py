@@ -9,6 +9,7 @@ from open_compute.window_control import (
     WindowController,
     WindowNotFoundError,
     resolve_window,
+    window_title_matches,
 )
 
 
@@ -47,6 +48,13 @@ def test_title_substring_must_resolve_uniquely() -> None:
         resolve_window(WINDOWS, title="Editor")
 
     assert [item["hwnd"] for item in exc.value.candidates] == [41, 42]
+
+
+def test_similar_letters_are_not_the_same_title() -> None:
+    assert window_title_matches("maße", "Maße - Editor")
+    assert not window_title_matches("Maße", "Masse - Editor")
+    with pytest.raises(WindowNotFoundError):
+        resolve_window([{"title": "Masse - Editor", "hwnd": 1, "pid": 2}], title="Maße")
 
 
 def test_exact_hwnd_or_pid_resolves_without_guessing() -> None:

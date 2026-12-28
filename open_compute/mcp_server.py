@@ -223,10 +223,10 @@ def _select_window(window: str | None) -> dict[str, Any]:
             )
         return matches[0]
 
-    query = normalize_window_title(window).casefold()
+    query = normalize_window_title(window).lower()
     exact = [
         item for item in windows
-        if normalize_window_title(str(item["title"])).casefold() == query
+        if normalize_window_title(str(item["title"])).lower() == query
     ]
     candidates = exact or [
         item for item in windows
