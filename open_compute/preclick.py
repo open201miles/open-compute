@@ -10,12 +10,12 @@ from __future__ import annotations
 
 import ctypes
 import ctypes.wintypes
-import re
 import sys
 from dataclasses import dataclass, replace
 from typing import Any, Mapping, Protocol
 
 from .actions import Action, ActionType
+from .interaction import normalize_window_title
 
 
 GA_ROOT = 2
@@ -379,10 +379,6 @@ def _identities_match(expected: Mapping[str, Any], actual: Mapping[str, Any]) ->
     return (
         int(expected["hwnd"]) == int(actual["hwnd"])
         and int(expected["pid"]) == int(actual["pid"])
-        and _normalize_title(str(expected["title"]))
-        == _normalize_title(str(actual["title"]))
+        and normalize_window_title(str(expected["title"]))
+        == normalize_window_title(str(actual["title"]))
     )
-
-
-def _normalize_title(title: str) -> str:
-    return re.sub(r"\s+", " ", title).strip().casefold()

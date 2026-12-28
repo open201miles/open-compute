@@ -41,8 +41,19 @@ class InteractionContractError(RuntimeError):
         }
 
 
-def _normalize_title(title: str) -> str:
-    return re.sub(r"\s+", " ", title).strip().casefold()
+# Terminal programs animate a braille glyph (U+2800..U+28FF) in front of the tab title.
+_LEADING_SPINNER = re.compile(r"^[\s\u2800-\u28ff]+")
+
+
+def normalize_window_title(title: str) -> str:
+    """Return the title form used for identity comparison.
+
+    Only a leading spinner is ignored. A title that consists of nothing else is
+    kept, so it never collapses to an empty string that would match others.
+    """
+
+    text = _LEADING_SPINNER.sub("", title) or title
+    return re.sub(r"\s+", " ", text).strip().casefold()
 
 
 def _window_identity(value: Mapping[str, Any]) -> dict[str, Any]:
@@ -69,7 +80,7 @@ def _same_window(left: Mapping[str, Any], right: Mapping[str, Any]) -> bool:
     return (
         a["hwnd"] == b["hwnd"]
         and a["pid"] == b["pid"]
-        and _normalize_title(a["title"]) == _normalize_title(b["title"])
+        and normalize_window_title(a["title"]) == normalize_window_title(b["title"])
     )
 
 
@@ -79,7 +90,7 @@ def describe_window(value: Mapping[str, Any]) -> dict[str, Any]:
     identity = _window_identity(value)
     material = (
         f"{identity['hwnd']}\0{identity['pid']}\0"
-        f"{_normalize_title(identity['title'])}"
+        f"{normalize_window_title(identity['title'])}"
     ).encode("utf-8")
     token = "win_1_" + hashlib.sha256(material).hexdigest()[:24]
     result = dict(value)

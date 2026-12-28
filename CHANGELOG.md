@@ -16,6 +16,7 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Window identity checks ignore a leading braille spinner (U+2800 to U+28FF) that terminal programs animate in the tab title. Typing or clicking in such a tab no longer fails with `window_identity_changed`; window handle, process and the remaining title must still match. `interaction` and `preclick` now share one `normalize_window_title` (Ticket `T-20261227-872402765`).
 - Follow-up to PR #12 review (Ticket `T-20261107-500400520`):
   - `_find_window_hwnd`: aligned with `resolve_window` semantics by raising `WindowAmbiguousError` on multiple matching candidates instead of silently taking the first match; `cmd_capture` fails cleanly with code 2 on ambiguous window titles.
   - Zero-width & invisible character window-title normalizer: expanded to strip Word Joiner (U+2060), Soft Hyphen (U+00AD), and bidirectional format controls (U+200E, U+200F, U+202A..U+202E, U+2066..U+2069).
