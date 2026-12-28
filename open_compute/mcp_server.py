@@ -43,6 +43,7 @@ import pathlib
 import threading
 import time
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import datetime, timezone
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
@@ -1478,6 +1479,9 @@ def do(
 
             try:
                 bound = _resolve_bound_window(reference) if reference is not None else None
+                if (act.meta or {}).get("expected_window"):
+                    # The click check reads this reference again: give it the resolved window.
+                    act = replace(act, meta={**act.meta, "expected_window": bound})
                 action_observation_id = (
                     (act.meta or {}).get("observation_id") or observation_id
                 )

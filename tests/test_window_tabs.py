@@ -300,6 +300,44 @@ def test_leading_glyph_outside_of_terminals_is_a_change(terminal) -> None:
 
 @needs_mcp
 @pytest.mark.parametrize("switch", [False, True])
+@pytest.mark.parametrize("form", ["full", "short", "token"])
+@pytest.mark.parametrize("in_meta", [False, True])
+def test_do_accepts_every_form_of_the_window_reference(
+    terminal, monkeypatch, form, in_meta, switch
+) -> None:
+    frame = {"left": 0, "top": 0, "width": 100, "height": 100}
+    clicks: list = []
+    executor = SimpleNamespace(
+        width=100, height=100, coordinate_frame=(0, 0, 100, 100), execute=clicks.append,
+    )
+    state = mcp_server._STATE
+    monkeypatch.setenv("OC_SAFETY_MODE", "allow_all")
+    monkeypatch.setattr(state, "executor", lambda: executor)
+    monkeypatch.setattr(
+        state, "preclick_probe", SimpleNamespace(window_at_point=lambda _x, _y: terminal.window())
+    )
+    monkeypatch.setattr(mcp_server, "_claim_observation", lambda _id: {"coordinate_frame": frame})
+    monkeypatch.setattr(mcp_server, "_post_action_observation", lambda *_a, **_k: {})
+    monkeypatch.setattr(mcp_server, "_ensure_auto_signal", lambda: None)
+    bound = Mcp.list()
+    reference = {
+        "full": bound,
+        "short": {key: bound[key] for key in ("hwnd", "pid", "title", "window_token")},
+        "token": bound["window_token"],
+    }[form]
+    if switch:
+        terminal.active = "2"
+    action = {"type": "left_click", "x": 0.5, "y": 0.5}
+    if in_meta:
+        action["meta"] = {"expected_window": reference}
+    result = mcp_server.do(
+        action=action, expected_window=None if in_meta else reference, observation_id="o",
+    )
+    assert len(clicks) == (0 if switch else 1), result
+
+
+@needs_mcp
+@pytest.mark.parametrize("switch", [False, True])
 def test_click_reaches_only_the_bound_tab(terminal, switch) -> None:
     class Executor:
         width = height = 100
