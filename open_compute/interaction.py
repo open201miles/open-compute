@@ -72,19 +72,30 @@ def _selected_tab_id(hwnd: int, title: str) -> str | None:
 
 
 def bind_tab(window: Mapping[str, Any]) -> dict[str, Any]:
-    """Add ``tab_id`` to a window whose title starts with a spinner.
+    """Add ``tab_id`` to a terminal window, also before a spinner starts.
 
     Without a provable tab the window stays bound to its literal title.
     """
 
     result = dict(window)
-    title = str(result.get("title", ""))
-    if _LEADING_SPINNER.match(title):
-        identity = _window_identity(result)
-        tab_id = _selected_tab_id(identity["hwnd"], title)
-        if tab_id is not None:
-            result["tab_id"] = tab_id
+    identity = _window_identity(result)
+    tab_id = _selected_tab_id(identity["hwnd"], identity["title"])
+    if tab_id is not None:
+        result["tab_id"] = tab_id
     return result
+
+
+def _tab_unknown(identity: Mapping[str, Any]) -> bool:
+    """True for a spinner title in a tabbed terminal without a proven tab.
+
+    Such a title identifies no tab: every tab shows the same few glyphs.
+    """
+
+    return (
+        "tab_id" not in identity
+        and _LEADING_SPINNER.match(identity["title"]) is not None
+        and window_tabs.is_tabbed(identity["hwnd"])
+    )
 
 
 def _window_identity(value: Mapping[str, Any]) -> dict[str, Any]:
@@ -119,7 +130,7 @@ def same_window(left: Mapping[str, Any], right: Mapping[str, Any]) -> bool:
     if a["hwnd"] != b["hwnd"] or a["pid"] != b["pid"]:
         return False
     if "tab_id" not in a and "tab_id" not in b:
-        return _fold_title(a["title"]) == _fold_title(b["title"])
+        return _fold_title(a["title"]) == _fold_title(b["title"]) and not _tab_unknown(a)
     if normalize_window_title(a["title"]) != normalize_window_title(b["title"]):
         return False
     tabs = [
@@ -210,6 +221,13 @@ def resolve_window_reference(
             "window_token_unknown",
             "window descriptor/token was not issued by this server process; call list_windows again",
             window_token=expected["window_token"],
+        )
+    if _tab_unknown(_window_identity(expected)):
+        raise InteractionContractError(
+            "window_tab_unknown",
+            "the terminal tab could not be identified when the window was listed; "
+            "call list_windows again (Windows Terminal needs the uia extra)",
+            expected_window=expected,
         )
     if not same_window(expected, issued):
         raise InteractionContractError(

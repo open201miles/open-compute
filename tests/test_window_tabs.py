@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
-from open_compute import mcp_server, preclick, window_tabs
+from open_compute import preclick, window_tabs
 from open_compute.actions import Action, ActionType
 from open_compute.cowork_desktop import DesktopBackend
 from open_compute.drivers import local
@@ -18,6 +20,12 @@ from open_compute.interaction import (
     send_text_verified,
 )
 
+try:
+    from open_compute import mcp_server
+except ImportError:  # the mcp extra is optional
+    mcp_server = None
+
+needs_mcp = pytest.mark.skipif(mcp_server is None, reason="needs the mcp extra")
 SPINNER = "\u280b\u2819\u2839\u2838\u283c\u2834"
 TERMINAL = "CASCADIA_HOSTING_WINDOW_CLASS"
 
@@ -53,12 +61,13 @@ class Terminal:
 @pytest.fixture
 def terminal(monkeypatch) -> Terminal:
     term = Terminal()
-    monkeypatch.setattr(window_tabs.sys, "platform", "win32")
+    monkeypatch.setattr(window_tabs, "sys", SimpleNamespace(platform="win32"))
     monkeypatch.setattr(window_tabs, "_window_class", lambda _hwnd: term.window_class)
     monkeypatch.setattr(window_tabs, "_tabs", term.read_tabs)
     monkeypatch.setattr(local, "list_windows", lambda *_a, **_k: [term.window()])
     monkeypatch.setattr(local, "_set_dpi_awareness", lambda: None)
-    monkeypatch.setattr(mcp_server._STATE, "window_tokens", {})
+    if mcp_server is not None:
+        monkeypatch.setattr(mcp_server._STATE, "window_tokens", {})
     return term
 
 
@@ -79,7 +88,7 @@ class Cowork:
         return self.backend._resolve(ref)
 
 
-@pytest.fixture(params=[Mcp, Cowork])
+@pytest.fixture(params=[pytest.param(Mcp, marks=needs_mcp), Cowork])
 def entry(request, terminal):
     return request.param()
 
@@ -96,6 +105,47 @@ def test_binding_survives_the_end_of_the_program(entry, terminal) -> None:
     bound = entry.list()
     terminal.working.clear()
     assert entry.check(bound)["title"] == "repo"
+
+
+@pytest.mark.parametrize("as_token", [True, False])
+def test_binding_survives_the_start_of_the_program(entry, terminal, as_token) -> None:
+    terminal.working.clear()
+    bound = entry.list()
+    terminal.working.add("1")
+    for _ in range(8):
+        assert entry.check(bound["window_token"] if as_token else bound)["tab_id"] == "1"
+
+
+def test_idle_tabs_with_the_same_title_are_told_apart(entry, terminal) -> None:
+    terminal.working.clear()
+    bound = entry.list()
+    terminal.active = "2"
+    with pytest.raises(InteractionContractError) as caught:
+        entry.check(bound)
+    assert caught.value.code == "window_identity_changed"
+
+
+@pytest.mark.parametrize("readable_again", [False, True])
+@pytest.mark.parametrize("as_token", [True, False])
+def test_spinner_listed_without_a_tab_is_refused(
+    entry, terminal, readable_again, as_token
+) -> None:
+    terminal.title = lambda tab: f"{SPINNER[0]} {terminal.tabs[tab]}"  # same glyph everywhere
+    terminal.readable = False
+    bound = entry.list()
+    assert "tab_id" not in bound
+    terminal.readable = readable_again
+    with pytest.raises(InteractionContractError) as caught:
+        entry.check(bound["window_token"] if as_token else bound)
+    assert caught.value.code == "window_tab_unknown"
+    if readable_again:
+        assert entry.check(entry.list())["tab_id"] == "1"
+
+
+def test_idle_terminal_works_without_the_uia_extra(entry, terminal) -> None:
+    terminal.working.clear()
+    terminal.readable = False
+    assert entry.check(entry.list())["title"] == "repo"
 
 
 @pytest.mark.parametrize("relist", [False, True])
@@ -133,6 +183,7 @@ def test_forged_tab_is_rejected(entry, terminal) -> None:
     assert caught.value.code == "window_token_mismatch"
 
 
+@needs_mcp
 def test_tab_switch_between_the_two_foreground_reads_is_seen(terminal, monkeypatch) -> None:
     bound = Mcp.list()
     read = mcp_server._foreground_window
@@ -147,6 +198,7 @@ def test_tab_switch_between_the_two_foreground_reads_is_seen(terminal, monkeypat
     assert caught.value.code == "foreground_window_mismatch"
 
 
+@needs_mcp
 def test_typing_stops_after_a_tab_switch(terminal) -> None:
     bound = Mcp.list()
     sent: list[str] = []
@@ -164,17 +216,21 @@ def test_typing_stops_after_a_tab_switch(terminal) -> None:
     assert result["status"] == "partial"
 
 
-@pytest.mark.parametrize("case", ["unreadable", "other class", "no tab selected", "switched"])
-def test_without_a_provable_tab_the_literal_title_counts(terminal, case) -> None:
+@pytest.mark.parametrize("case", ["unreadable", "no tab selected", "switched"])
+def test_a_tab_that_cannot_be_proven_is_not_bound(terminal, case) -> None:
     window = terminal.window()
     if case == "unreadable":
         terminal.readable = False
-    elif case == "other class":
-        terminal.window_class = "Chrome_WidgetWin_1"
     elif case == "no tab selected":
         terminal.active = "9"
     else:
         terminal.active = "3"
+    assert "tab_id" not in bind_tab(window)
+
+
+def test_literal_title_counts_outside_of_terminals(terminal) -> None:
+    window = terminal.window()
+    terminal.window_class = "Chrome_WidgetWin_1"
     issued = describe_window(bind_tab(window))
     assert "tab_id" not in issued
     tokens = {issued["window_token"]: issued}
@@ -190,8 +246,9 @@ def test_classic_console_has_one_tab(terminal) -> None:
     assert same_window(bound, terminal.window())
 
 
-def test_plain_titles_do_not_query_the_tabs(terminal, monkeypatch) -> None:
-    monkeypatch.setattr(window_tabs, "selected_tab", lambda _hwnd: pytest.fail("not needed"))
+def test_other_windows_are_not_searched_for_tabs(terminal, monkeypatch) -> None:
+    terminal.window_class = "Notepad"
+    monkeypatch.setattr(window_tabs, "_tabs", lambda _hwnd: pytest.fail("not needed"))
     window = {"hwnd": 42, "pid": 7, "title": "Editor"}
     assert bind_tab(window) == window
     assert same_window(window, {**window, "title": " editor "})
@@ -204,12 +261,14 @@ def test_only_a_single_leading_glyph_counts_as_spinner() -> None:
         assert normalize_window_title(title) == title
 
 
+@needs_mcp
 def test_spinner_does_not_look_like_a_new_window(terminal) -> None:
     before = mcp_server._current_windows()
     after = mcp_server._current_windows(issue_tokens=True)
     assert mcp_server._window_changes(before, after, None)["new_windows"] == []
 
 
+@needs_mcp
 @pytest.mark.parametrize("switch", [False, True])
 def test_click_reaches_only_the_bound_tab(terminal, switch) -> None:
     class Executor:

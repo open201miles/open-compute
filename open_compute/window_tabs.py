@@ -46,6 +46,15 @@ def _tabs(hwnd: int) -> list[tuple[str, str, bool]]:
         return tabs
 
 
+def is_tabbed(hwnd: int) -> bool:
+    """Return whether the window can hold several terminal tabs."""
+
+    try:
+        return sys.platform == "win32" and _window_class(hwnd) == _TABBED_CLASS
+    except Exception:  # noqa: BLE001 - no readable window class, no known terminal
+        return False
+
+
 def selected_tab(hwnd: int) -> tuple[str, str | None] | None:
     """Return id and title of the selected tab, ``None`` if it cannot be proven.
 
