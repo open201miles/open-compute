@@ -4,12 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from open_compute import window_tabs
 from open_compute.interaction import (
     InteractionContractError,
     ObservationRegistry,
     describe_window,
-    normalize_window_title,
     resolve_window_reference,
     select_target,
     send_text_verified,
@@ -42,93 +40,6 @@ def test_window_token_resolves_only_to_the_same_current_identity() -> None:
             issued["window_token"], changed, {issued["window_token"]: issued}
         )
     assert caught.value.code == "window_identity_changed"
-
-
-@pytest.fixture
-def tabs(monkeypatch):
-    """Fake the tab strip; ``None`` means that it cannot be read."""
-
-    def install(titles):
-        def read(_hwnd):
-            if titles is None:
-                raise ImportError("uiautomation")
-            return titles
-
-        monkeypatch.setattr(window_tabs.sys, "platform", "win32")
-        monkeypatch.setattr(window_tabs, "_window_class", lambda _h: "CASCADIA_HOSTING_WINDOW_CLASS")
-        monkeypatch.setattr(window_tabs, "_tab_titles", read)
-
-    return install
-
-
-@pytest.mark.parametrize(
-    "titles",
-    [
-        ["\u2819 Codex - repo", "\u2839 Codex - repo"],  # two working tabs
-        ["\u2819 Codex - repo", "Codex - repo"],  # one working, one idle
-        ["something else"],  # tab strip does not show the title
-        [],  # no tabs found
-        None,  # tab strip not readable
-    ],
-)
-def test_spinner_is_not_ignored_unless_one_tab_has_the_title(tabs, titles) -> None:
-    tabs(titles)
-    issued = describe_window({**WINDOW, "title": "\u280b Codex - repo"})
-    with pytest.raises(InteractionContractError) as caught:
-        resolve_window_reference(
-            issued["window_token"],
-            [{**WINDOW, "title": "\u2819 Codex - repo"}],
-            {issued["window_token"]: issued},
-        )
-    assert caught.value.code == "window_identity_changed"
-
-
-def test_typing_stops_when_a_second_tab_takes_the_same_title(tabs) -> None:
-    tabs(["\u280b Codex - repo", "\u2819 Codex - repo"])
-    sent = []
-    result = send_text_verified(
-        "abc",
-        expected_window={**WINDOW, "title": "\u280b Codex - repo"},
-        check_focus=lambda: {**WINDOW, "title": "\u2819 Codex - repo"},
-        send_chunk=lambda chunk: sent.append(chunk) or len(chunk),
-    )
-    assert result["code"] == "foreground_window_mismatch"
-    assert sent == []
-
-
-def test_classic_console_has_no_tabs(monkeypatch) -> None:
-    monkeypatch.setattr(window_tabs.sys, "platform", "win32")
-    monkeypatch.setattr(window_tabs, "_window_class", lambda _h: "ConsoleWindowClass")
-    assert window_tabs.is_only_tab_with_title(42, "codex", normalize_window_title)
-
-
-def test_running_terminal_spinner_keeps_the_window_identity(tabs) -> None:
-    tabs(["\u2839 Codex - repo", "Codex - other"])
-    frame_a = {**WINDOW, "title": "\u280b Codex - repo"}
-    issued = describe_window(frame_a)
-    issued_tokens = {issued["window_token"]: issued}
-
-    for title in ("\u2819 Codex - repo", "Codex - repo"):
-        current = [{**WINDOW, "title": title}]
-        assert resolve_window_reference(
-            issued["window_token"], current, issued_tokens
-        )["hwnd"] == 42
-
-    # Same spinner glyph, but a different tab, window or process stays rejected.
-    for other in (
-        {**WINDOW, "title": "\u280b Codex - other"},
-        {**frame_a, "pid": 7002},
-        {**frame_a, "hwnd": 43},
-    ):
-        with pytest.raises(InteractionContractError):
-            resolve_window_reference(issued["window_token"], [other], issued_tokens)
-
-
-def test_title_made_only_of_spinner_glyphs_is_not_emptied() -> None:
-    assert normalize_window_title("\u280b") == "\u280b"
-    assert normalize_window_title("\u280b") != normalize_window_title("\u2819")
-    assert normalize_window_title("Load \u280b data") == "load \u280b data"
-    assert normalize_window_title("\u2813\u2811 text") == "\u2813\u2811 text"
 
 
 def test_fabricated_window_descriptor_is_rejected_until_issued() -> None:

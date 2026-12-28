@@ -62,8 +62,11 @@ from .actions import Action, ActionType
 from .interaction import (
     InteractionContractError,
     ObservationRegistry,
+    bind_tab,
     describe_window,
+    normalize_window_title,
     resolve_window_reference,
+    same_window,
 )
 from .preclick import (
     PreClickVerificationError,
@@ -195,7 +198,7 @@ def _current_windows(*, issue_tokens: bool = False) -> list[dict[str, Any]]:
     windows: list[dict[str, Any]] = []
     for raw in _driver_list_windows():
         try:
-            window = describe_window(raw)
+            window = describe_window(bind_tab(raw) if issue_tokens else raw)
         except InteractionContractError:
             continue
         windows.append(window)
@@ -269,13 +272,15 @@ def _verify_foreground(expected: dict[str, Any]) -> dict[str, Any]:
 
     bound = _resolve_bound_window(expected)
     actual = _foreground_window()
-    if bound["window_token"] != actual["window_token"]:
+    if not same_window(bound, actual):
         raise InteractionContractError(
             "foreground_window_mismatch",
             "foreground window does not match the bound target",
             expected_window=bound,
             actual_window=actual,
         )
+    if "tab_id" in bound:
+        actual = describe_window({**actual, "tab_id": bound["tab_id"]})
     return actual
 
 
@@ -298,8 +303,11 @@ def _window_changes(
     after: list[dict[str, Any]],
     expected: dict[str, Any] | None,
 ) -> dict[str, Any]:
-    previous = {window["window_token"] for window in before}
-    new_windows = [window for window in after if window["window_token"] not in previous]
+    def key(window: dict[str, Any]) -> tuple[int, int, str]:
+        return window["hwnd"], window["pid"], normalize_window_title(window["title"])
+
+    previous = {key(window) for window in before}
+    new_windows = [window for window in after if key(window) not in previous]
     owner_id = expected["window_id"] if expected is not None else None
     owned = [
         window for window in new_windows

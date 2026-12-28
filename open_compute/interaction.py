@@ -21,7 +21,7 @@ import uuid
 from dataclasses import dataclass
 from typing import Any, Callable, Iterable, Mapping
 
-from .window_tabs import is_only_tab_with_title
+from . import window_tabs
 
 
 class InteractionContractError(RuntimeError):
@@ -61,19 +61,30 @@ def _fold_title(title: str) -> str:
     return re.sub(r"\s+", " ", title).strip().casefold()
 
 
-def titles_match(hwnd: int, left: str, right: str) -> bool:
-    """Compare two titles of one window handle.
+def _selected_tab_id(hwnd: int, title: str) -> str | None:
+    tab = window_tabs.selected_tab(hwnd)
+    if tab is None:
+        return None
+    tab_id, tab_title = tab
+    if tab_title is not None and normalize_window_title(tab_title) != normalize_window_title(title):
+        return None  # the tab was switched after the window title was read
+    return tab_id
 
-    Titles that differ only in the spinner may belong to two tabs. They match
-    only if the window provably has a single tab with that title.
+
+def bind_tab(window: Mapping[str, Any]) -> dict[str, Any]:
+    """Add ``tab_id`` to a window whose title starts with a spinner.
+
+    Without a provable tab the window stays bound to its literal title.
     """
 
-    if _fold_title(left) == _fold_title(right):
-        return True
-    key = normalize_window_title(left)
-    return key == normalize_window_title(right) and is_only_tab_with_title(
-        hwnd, key, normalize_window_title
-    )
+    result = dict(window)
+    title = str(result.get("title", ""))
+    if _LEADING_SPINNER.match(title):
+        identity = _window_identity(result)
+        tab_id = _selected_tab_id(identity["hwnd"], title)
+        if tab_id is not None:
+            result["tab_id"] = tab_id
+    return result
 
 
 def _window_identity(value: Mapping[str, Any]) -> dict[str, Any]:
@@ -91,27 +102,42 @@ def _window_identity(value: Mapping[str, Any]) -> dict[str, Any]:
             "window_identity_invalid",
             "window identity requires positive window_id/hwnd, process_id/pid, and title",
         )
-    return {"hwnd": window_id, "pid": process_id, "title": title}
+    identity = {"hwnd": window_id, "pid": process_id, "title": title}
+    if value.get("tab_id"):
+        identity["tab_id"] = str(value["tab_id"])
+    return identity
 
 
-def _same_window(left: Mapping[str, Any], right: Mapping[str, Any]) -> bool:
+def same_window(left: Mapping[str, Any], right: Mapping[str, Any]) -> bool:
+    """Compare handle, process and title, or the tab if one side is bound to it.
+
+    A side without ``tab_id`` is a live window: its selected tab is read now.
+    """
+
     a = _window_identity(left)
     b = _window_identity(right)
-    return (
-        a["hwnd"] == b["hwnd"]
-        and a["pid"] == b["pid"]
-        and titles_match(a["hwnd"], a["title"], b["title"])
-    )
+    if a["hwnd"] != b["hwnd"] or a["pid"] != b["pid"]:
+        return False
+    if "tab_id" not in a and "tab_id" not in b:
+        return _fold_title(a["title"]) == _fold_title(b["title"])
+    if normalize_window_title(a["title"]) != normalize_window_title(b["title"]):
+        return False
+    tabs = [
+        side.get("tab_id") or _selected_tab_id(side["hwnd"], side["title"])
+        for side in (a, b)
+    ]
+    return tabs[0] is not None and tabs[0] == tabs[1]
 
 
 def describe_window(value: Mapping[str, Any]) -> dict[str, Any]:
     """Return a compatibility-preserving descriptor with a stable token."""
 
     identity = _window_identity(value)
-    material = (
-        f"{identity['hwnd']}\0{identity['pid']}\0"
-        f"{normalize_window_title(identity['title'])}"
-    ).encode("utf-8")
+    if "tab_id" in identity:
+        name = f"{normalize_window_title(identity['title'])}\0{identity['tab_id']}"
+    else:
+        name = _fold_title(identity["title"])
+    material = f"{identity['hwnd']}\0{identity['pid']}\0{name}".encode("utf-8")
     token = "win_1_" + hashlib.sha256(material).hexdigest()[:24]
     result = dict(value)
     result.update(
@@ -167,6 +193,9 @@ def resolve_window_reference(
             "expected_window must be a window descriptor or window_token string",
         )
 
+    issued = token_map.get(provided_token or "")
+    if issued is not None and issued.get("tab_id") and not expected_raw.get("tab_id"):
+        expected_raw = {**expected_raw, "tab_id": issued["tab_id"]}
     expected = describe_window(expected_raw)
     if provided_token is not None and provided_token != expected["window_token"]:
         raise InteractionContractError(
@@ -182,7 +211,7 @@ def resolve_window_reference(
             "window descriptor/token was not issued by this server process; call list_windows again",
             window_token=expected["window_token"],
         )
-    if not _same_window(expected, issued):
+    if not same_window(expected, issued):
         raise InteractionContractError(
             "window_token_mismatch",
             "window descriptor does not match the server-issued token identity",
@@ -190,8 +219,10 @@ def resolve_window_reference(
             issued_window=describe_window(issued),
         )
     live = [describe_window(window) for window in current_windows]
-    exact = [window for window in live if _same_window(expected, window)]
+    exact = [window for window in live if same_window(expected, window)]
     if len(exact) == 1:
+        if "tab_id" in expected:  # keep the binding for the checks that follow
+            return describe_window({**exact[0], "tab_id": expected["tab_id"]})
         return exact[0]
     same_handle = [window for window in live if window["hwnd"] == expected["hwnd"]]
     if same_handle:
@@ -317,7 +348,7 @@ class ObservationRegistry:
                 actual_sha256=current_signature,
             )
         if record.get("window") is not None and window is not None:
-            if not _same_window(record["window"], window):
+            if not same_window(record["window"], window):
                 record["consumed"] = True
                 raise InteractionContractError(
                     "observation_window_changed",
@@ -512,7 +543,7 @@ def send_text_verified(
                 reason=f"could not verify target focus: {type(exc).__name__}: {exc}",
             )
         last_focus = actual
-        if expected is not None and not _same_window(expected, actual):
+        if expected is not None and not same_window(expected, actual):
             return _result(
                 status="partial" if sent else "rejected",
                 code="foreground_window_mismatch",

@@ -1,0 +1,244 @@
+"""Input stays bound to one terminal tab while spinners change the titles."""
+
+from __future__ import annotations
+
+import pytest
+
+from open_compute import mcp_server, preclick, window_tabs
+from open_compute.actions import Action, ActionType
+from open_compute.cowork_desktop import DesktopBackend
+from open_compute.drivers import local
+from open_compute.interaction import (
+    InteractionContractError,
+    bind_tab,
+    describe_window,
+    normalize_window_title,
+    resolve_window_reference,
+    same_window,
+    send_text_verified,
+)
+
+SPINNER = "\u280b\u2819\u2839\u2838\u283c\u2834"
+TERMINAL = "CASCADIA_HOSTING_WINDOW_CLASS"
+
+
+class Terminal:
+    """One window with tabs; every look at it moves the spinners on."""
+
+    def __init__(self) -> None:
+        self.tabs = {"1": "repo", "2": "repo", "3": "other"}
+        self.working = {"1", "2", "3"}
+        self.active = "1"
+        self.window_class = TERMINAL
+        self.readable = True
+        self.step = 0
+
+    def title(self, tab: str) -> str:
+        self.step += 1
+        glyph = SPINNER[self.step % len(SPINNER)]
+        return f"{glyph} {self.tabs[tab]}" if tab in self.working else self.tabs[tab]
+
+    def window(self) -> dict:
+        return {
+            "hwnd": 42, "pid": 7, "title": self.title(self.active), "foreground": True,
+            "rect": {"left": 0, "top": 0, "width": 100, "height": 100},
+        }
+
+    def read_tabs(self, _hwnd: int) -> list[tuple[str, str, bool]]:
+        if not self.readable:
+            raise ImportError("uiautomation")
+        return [(tab, self.title(tab), tab == self.active) for tab in self.tabs]
+
+
+@pytest.fixture
+def terminal(monkeypatch) -> Terminal:
+    term = Terminal()
+    monkeypatch.setattr(window_tabs.sys, "platform", "win32")
+    monkeypatch.setattr(window_tabs, "_window_class", lambda _hwnd: term.window_class)
+    monkeypatch.setattr(window_tabs, "_tabs", term.read_tabs)
+    monkeypatch.setattr(local, "list_windows", lambda *_a, **_k: [term.window()])
+    monkeypatch.setattr(local, "_set_dpi_awareness", lambda: None)
+    monkeypatch.setattr(mcp_server._STATE, "window_tokens", {})
+    return term
+
+
+class Mcp:
+    list = staticmethod(lambda: mcp_server._current_windows(issue_tokens=True)[0])
+    check = staticmethod(lambda ref: mcp_server._verify_foreground(ref))
+
+
+class Cowork:
+    def __init__(self) -> None:
+        self.backend = DesktopBackend()
+
+    def list(self) -> dict:
+        return self.backend.windows()[0]
+
+    def check(self, ref) -> dict:
+        self.backend._foreground(ref)
+        return self.backend._resolve(ref)
+
+
+@pytest.fixture(params=[Mcp, Cowork])
+def entry(request, terminal):
+    return request.param()
+
+
+@pytest.mark.parametrize("as_token", [True, False])
+def test_running_spinner_keeps_the_binding(entry, as_token) -> None:
+    bound = entry.list()
+    for _ in range(8):
+        assert entry.check(bound["window_token"] if as_token else bound)["tab_id"] == "1"
+    assert entry.list()["window_token"] == bound["window_token"]
+
+
+def test_binding_survives_the_end_of_the_program(entry, terminal) -> None:
+    bound = entry.list()
+    terminal.working.clear()
+    assert entry.check(bound)["title"] == "repo"
+
+
+@pytest.mark.parametrize("relist", [False, True])
+@pytest.mark.parametrize("close_first", [False, True])
+@pytest.mark.parametrize("as_token", [True, False])
+def test_other_tab_with_the_same_title_is_rejected(
+    entry, terminal, relist, close_first, as_token
+) -> None:
+    bound = entry.list()
+    terminal.active = "2"
+    if close_first:
+        del terminal.tabs["1"]
+    if relist:
+        assert entry.list()["window_token"] != bound["window_token"]
+    for _ in range(8):  # also when both spinners show the same glyph
+        with pytest.raises(InteractionContractError) as caught:
+            entry.check(bound["window_token"] if as_token else bound)
+        assert caught.value.code == "window_identity_changed"
+
+
+def test_token_supplies_the_tab_to_a_shortened_descriptor(entry, terminal) -> None:
+    bound = entry.list()
+    short = {key: bound[key] for key in ("hwnd", "pid", "title", "window_token")}
+    assert entry.check(short)["tab_id"] == "1"
+    terminal.active = "2"
+    with pytest.raises(InteractionContractError):
+        entry.check(short)
+
+
+def test_forged_tab_is_rejected(entry, terminal) -> None:
+    bound = entry.list()
+    terminal.active = "2"
+    with pytest.raises(InteractionContractError) as caught:
+        entry.check({**bound, "tab_id": "2"})
+    assert caught.value.code == "window_token_mismatch"
+
+
+def test_tab_switch_between_the_two_foreground_reads_is_seen(terminal, monkeypatch) -> None:
+    bound = Mcp.list()
+    read = mcp_server._foreground_window
+
+    def switch_then_read() -> dict:
+        terminal.active = "2"
+        return read()
+
+    monkeypatch.setattr(mcp_server, "_foreground_window", switch_then_read)
+    with pytest.raises(InteractionContractError) as caught:
+        Mcp.check(bound)
+    assert caught.value.code == "foreground_window_mismatch"
+
+
+def test_typing_stops_after_a_tab_switch(terminal) -> None:
+    bound = Mcp.list()
+    sent: list[str] = []
+
+    def send(chunk: str) -> int:
+        sent.append(chunk)
+        terminal.active = "2"
+        return len(chunk)
+
+    result = send_text_verified(
+        "abcdef", expected_window=bound, chunk_chars=2, send_chunk=send,
+        check_focus=lambda: Mcp.check(bound),
+    )
+    assert sent == ["ab"]
+    assert result["status"] == "partial"
+
+
+@pytest.mark.parametrize("case", ["unreadable", "other class", "no tab selected", "switched"])
+def test_without_a_provable_tab_the_literal_title_counts(terminal, case) -> None:
+    window = terminal.window()
+    if case == "unreadable":
+        terminal.readable = False
+    elif case == "other class":
+        terminal.window_class = "Chrome_WidgetWin_1"
+    elif case == "no tab selected":
+        terminal.active = "9"
+    else:
+        terminal.active = "3"
+    issued = describe_window(bind_tab(window))
+    assert "tab_id" not in issued
+    tokens = {issued["window_token"]: issued}
+    assert resolve_window_reference(issued, [window], tokens)["title"] == window["title"]
+    with pytest.raises(InteractionContractError):
+        resolve_window_reference(issued, [{**window, "title": SPINNER[3] + " repo"}], tokens)
+
+
+def test_classic_console_has_one_tab(terminal) -> None:
+    terminal.window_class = "ConsoleWindowClass"
+    terminal.readable = False
+    bound = bind_tab(terminal.window())
+    assert same_window(bound, terminal.window())
+
+
+def test_plain_titles_do_not_query_the_tabs(terminal, monkeypatch) -> None:
+    monkeypatch.setattr(window_tabs, "selected_tab", lambda _hwnd: pytest.fail("not needed"))
+    window = {"hwnd": 42, "pid": 7, "title": "Editor"}
+    assert bind_tab(window) == window
+    assert same_window(window, {**window, "title": " editor "})
+    assert not same_window(window, {**window, "title": "Editor 2"})
+
+
+def test_only_a_single_leading_glyph_counts_as_spinner() -> None:
+    assert normalize_window_title("\u280b  Codex - Repo") == "codex - repo"
+    for title in ("\u280b", "load \u280b data", "\u2813\u2811 text"):
+        assert normalize_window_title(title) == title
+
+
+def test_spinner_does_not_look_like_a_new_window(terminal) -> None:
+    before = mcp_server._current_windows()
+    after = mcp_server._current_windows(issue_tokens=True)
+    assert mcp_server._window_changes(before, after, None)["new_windows"] == []
+
+
+@pytest.mark.parametrize("switch", [False, True])
+def test_click_reaches_only_the_bound_tab(terminal, switch) -> None:
+    class Executor:
+        width = height = 100
+        coordinate_frame = (0, 0, 100, 100)
+        done: list = []
+
+        def execute(self, action):
+            self.done = [action]
+
+    class Probe:
+        def window_at_point(self, _x, _y):
+            return terminal.window()
+
+    executor = Executor()
+    bound = Mcp.list()
+    if switch:
+        terminal.active = "2"
+
+    def click() -> None:
+        preclick.execute_with_preclick(
+            executor, Action(type=ActionType.LEFT_CLICK, x=0.5, y=0.5), expected_window=bound,
+            coordinate_frame={"left": 0, "top": 0, "width": 100, "height": 100}, probe=Probe(),
+        )
+
+    if switch:
+        with pytest.raises(preclick.PreClickVerificationError) as caught:
+            click()
+        assert caught.value.code == "window_identity_mismatch"
+    else:
+        click()
+    assert bool(executor.done) is not switch
