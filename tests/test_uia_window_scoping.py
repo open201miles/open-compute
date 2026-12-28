@@ -140,6 +140,21 @@ class TestGetRootNamedWindow:
             result = uia_mod._get_root("Schnitzeljagd  -  Word")
         assert result is ctrls[0]
 
+    @pytest.mark.parametrize("listed", ["\u280b Codex - Repo", "Codex - Repo"])
+    @pytest.mark.parametrize("now", ["\u2819 Codex - Repo", "Codex - Repo"])
+    def test_moving_spinner_does_not_hide_the_window(self, listed, now):
+        import open_compute.feeds.uia_windows as uia_mod
+        mock_uia, ctrls, _ = self._mock_uia_with_children([{"name": now}, {"name": "Codex - Repo 2"}])
+        with patch.object(uia_mod, "_get_uia", return_value=mock_uia):
+            assert uia_mod._get_root(listed) is ctrls[0]
+
+    def test_spinner_does_not_choose_between_two_windows_of_the_same_title(self):
+        """The bound window may be the one whose spinner has just started."""
+        import open_compute.feeds.uia_windows as uia_mod
+        mock_uia, _, _ = self._mock_uia_with_children([{"name": "\u280b Codex"}, {"name": "Codex"}])
+        with patch.object(uia_mod, "_get_uia", return_value=mock_uia), pytest.raises(RuntimeError, match="AMBIGUOUS"):
+            uia_mod._get_root("Codex")
+
     def test_second_child_matched(self):
         """Returns the correct child when first child does not match."""
         import open_compute.feeds.uia_windows as uia_mod

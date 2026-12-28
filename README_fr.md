@@ -760,7 +760,8 @@ avec `mode="allow_all"`. Comme MCP sur stdio ne dispose pas de callback de confi
 Leurs résultats incluent `match_type`, `score` et les alternatives ; `exact=true` est disponible
 pour les opérations destructrices ou externes. Les deux exigent un descripteur / jeton de fenêtre délivré.
 Les coordonnées brutes via `do` sont le dernier recours. Appelez `list_windows` et conservez son descripteur de fenêtre
-complet ou `window_token`, puis appelez `capture`/`tree` et conservez l’`observation_id` renvoyé
+complet ou `window_token` (pour un terminal, le descripteur désigne aussi l’onglet : sans `tab_id` ni
+`window_token`, il est refusé avec `window_token_unknown`), puis appelez `capture`/`tree` et conservez l’`observation_id` renvoyé
 (`capture` l’appelle aussi `screenshot_id`). Transmettez-les tous deux sous `expected_window` et
 `observation_id` à une seule action par coordonnées. L’identifiant est à usage unique : une réutilisation,
 une capture d’écran / un arbre modifié, une dérive de l’image, un changement de focus ou une cible masquée

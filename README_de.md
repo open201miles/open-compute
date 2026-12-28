@@ -847,7 +847,9 @@ zu schwache Treffer ab. Die Rückgabe enthält `match_type`, `score` und relevan
 Alternativen; für destruktive oder externe Aktionen ist `exact=true` verfügbar.
 Beide verlangen einen ausgegebenen Fensterdeskriptor oder Token.
 Rohe Koordinaten über `do` sind nur der letzte Ausweg. Bewahre zunächst den
-vollständigen Fensterdeskriptor oder `window_token` aus `list_windows` auf. Rufe
+vollständigen Fensterdeskriptor oder `window_token` aus `list_windows` auf (bei
+Terminalfenstern nennt der Deskriptor auch den Tab: Einer ohne `tab_id` und
+`window_token` wird mit `window_token_unknown` abgewiesen). Rufe
 dann `capture` oder `tree` auf und übergib deren `observation_id` zusammen mit
 `expected_window` an genau eine Koordinatenaktion. `capture` bezeichnet dieselbe
 ID zusätzlich als `screenshot_id`. Wiederverwendung, veränderte Aufnahme/Baum,

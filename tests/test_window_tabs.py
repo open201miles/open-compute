@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_compute import preclick, window_tabs
+from open_compute import preclick, window_control, window_tabs
 from open_compute.actions import Action, ActionType
 from open_compute.cowork_desktop import DesktopBackend
 from open_compute.drivers import local
@@ -279,8 +279,10 @@ def test_other_windows_are_not_searched_for_tabs(terminal, monkeypatch) -> None:
 
 def test_only_a_single_leading_glyph_counts_as_spinner() -> None:
     assert normalize_window_title("\u280b  Codex - Repo") == "codex - repo"
+    assert window_control.normalize_window_title("\u200b\u280b  Codex - Repo") == "Codex - Repo"
     for title in ("\u280b", "load \u280b data", "\u2813\u2811 text"):
         assert normalize_window_title(title) == title
+        assert window_control.normalize_window_title(title) == title
 
 
 @needs_mcp

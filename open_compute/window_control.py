@@ -13,15 +13,19 @@ from typing import Any, Callable, Iterable, Protocol
 _INVISIBLE_TITLE_CHARS = re.compile(
     r"[\u00ad\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]"
 )
+# Terminal programs animate one braille glyph (U+2800..U+28FF) in front of the tab title.
+LEADING_SPINNER = re.compile(r"^\s*[\u2800-\u28ff]\s+(?=\S)")
 
 
 def normalize_window_title(title: str) -> str:
-    """Drop invisible format characters, collapse whitespace runs, strip.
+    """Drop invisible format characters and a leading spinner, collapse whitespace runs, strip.
 
     Shared by every ``--window`` substring match so a title that carries a
-    zero-width character or bidi marker still matches the plain text the operator types.
+    zero-width character or bidi marker still matches the plain text the operator types,
+    and a title read a moment ago still matches after the spinner has moved on.
     """
-    return re.sub(r"\s+", " ", _INVISIBLE_TITLE_CHARS.sub("", title or "")).strip()
+    visible = _INVISIBLE_TITLE_CHARS.sub("", title or "")
+    return re.sub(r"\s+", " ", LEADING_SPINNER.sub("", visible)).strip()
 
 
 class WindowNotFoundError(LookupError):

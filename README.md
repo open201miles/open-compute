@@ -782,7 +782,9 @@ matches. Their results include `match_type`, `score`, and alternatives, and
 `exact=true` is available for destructive/external operations. Both require an
 issued window descriptor/token. Raw coordinates
 through `do` are the last resort. Call `list_windows` and retain its full window
-descriptor or `window_token`, then call `capture`/`tree` and retain the returned
+descriptor or `window_token` (a terminal window's descriptor also names its tab:
+one rebuilt without `tab_id` and `window_token` is refused with
+`window_token_unknown`), then call `capture`/`tree` and retain the returned
 `observation_id` (`capture` also calls it `screenshot_id`). Pass both as
 `expected_window` and `observation_id` to exactly one coordinate action. The ID
 is one-shot: reuse, a changed screenshot/tree, frame drift, focus drift, or a
